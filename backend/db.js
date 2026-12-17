@@ -57,4 +57,3 @@ function openDb(path) {
 }
 
 module.exports = { openDb, hashPassword, verifyPassword };
-
