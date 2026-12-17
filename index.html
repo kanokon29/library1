@@ -4,37 +4,313 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ระบบยืม-คืนหนังสือ</title>
+<title>หอหนังสือโบราณ | ระบบยืม-คืนหนังสือ</title>
+
 <style>
-*{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;color:#243047}
-header{background:#24527a;color:white;padding:20px;text-align:center}
-main{max-width:950px;margin:25px auto;padding:15px}
-.card{background:white;padding:20px;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 10px #0001}
-input{padding:10px;width:100%;margin:7px 0 13px;border:1px solid #ccd5df;border-radius:7px}
-button{padding:9px 14px;border:0;border-radius:7px;background:#2563a0;color:white;cursor:pointer;margin:3px}
-button:disabled{background:#aaa;cursor:not-allowed}
-.secondary{background:#64748b}
-.danger{background:#dc5555}
-.book{border:1px solid #ddd;padding:15px;border-radius:10px;margin:10px 0}
-.free{color:green}.busy{color:red}
-nav{display:flex;flex-wrap:wrap;justify-content:center}
-table{width:100%;border-collapse:collapse}
-td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}
-.table{overflow:auto}
-.hidden{display:none}
+@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Noto+Serif+Thai:wght@400;500;600;700&display=swap');
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: #49301e;
+  font-family: 'Kanit', sans-serif;
+  background-color: #eadbc1;
+  background-image:
+    linear-gradient(90deg, #5a3825 0%, transparent 8%, transparent 92%, #5a3825 100%),
+    repeating-linear-gradient(
+      90deg,
+      #d8c09a 0px,
+      #d8c09a 5px,
+      #e8d6b8 5px,
+      #e8d6b8 90px
+    );
+}
+
+/* ส่วนหัว */
+header {
+  position: relative;
+  text-align: center;
+  color: #f7e6c5;
+  padding: 30px 15px 24px;
+  background:
+    linear-gradient(rgba(48, 25, 13, .92), rgba(69, 37, 19, .96)),
+    repeating-linear-gradient(90deg, #57351f 0 20px, #70482a 20px 40px);
+  border-bottom: 6px solid #b58a45;
+  box-shadow: 0 5px 18px #24140780;
+}
+
+header::before,
+header::after {
+  content: "❖";
+  position: absolute;
+  top: 28px;
+  color: #d8b46c;
+  font-size: 30px;
+}
+
+header::before { left: 8%; }
+header::after { right: 8%; }
+
+header h2 {
+  margin: 0;
+  font-family: 'Noto Serif Thai', serif;
+  font-size: 30px;
+  color: #f5d99d;
+  letter-spacing: 2px;
+  text-shadow: 2px 3px 5px #000;
+}
+
+header p {
+  margin: 7px 0 15px;
+  color: #d7bd91;
+  letter-spacing: 3px;
+  font-size: 13px;
+}
+
+/* เมนู */
+nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+/* ปุ่ม */
+button {
+  padding: 10px 17px;
+  border: 1px solid #c39a55;
+  border-radius: 5px;
+  background: linear-gradient(135deg, #80502c, #4d2c19);
+  color: #ffebc5;
+  font-family: 'Kanit', sans-serif;
+  cursor: pointer;
+  margin: 3px;
+  transition: .25s;
+  box-shadow: 0 3px 5px #24140735;
+}
+
+button:hover {
+  background: linear-gradient(135deg, #aa7841, #70421f);
+  transform: translateY(-2px);
+}
+
+button:disabled {
+  background: #aaa;
+  border-color: #aaa;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.secondary { background: #78604a; }
+.danger { background: #963f32; }
+
+/* พื้นที่เนื้อหา */
+main {
+  max-width: 950px;
+  margin: 30px auto;
+  padding: 15px;
+  min-height: 65vh;
+  position: relative;
+}
+
+/* กล่องเนื้อหา */
+.card {
+  background: rgba(250, 240, 220, .97);
+  padding: 25px;
+  border-radius: 7px;
+  margin-bottom: 20px;
+  border: 2px solid #9b7041;
+  outline: 1px solid #d1b47b;
+  outline-offset: -7px;
+  box-shadow: 0 8px 20px #3a211444;
+}
+
+h2, h3 {
+  font-family: 'Noto Serif Thai', serif;
+  color: #653d20;
+}
+
+h2 {
+  text-align: center;
+  text-shadow: 1px 1px #fff0d0;
+}
+
+h3 {
+  margin-top: 0;
+}
+
+/* ช่องกรอกข้อมูล */
+input {
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0 15px;
+  border: 1px solid #b99a6d;
+  border-radius: 5px;
+  background: #fffaf0;
+  color: #49301e;
+  font-family: 'Kanit', sans-serif;
+}
+
+input:focus {
+  outline: 2px solid #a77a3e;
+}
+
+/* หนังสือ */
+.book {
+  position: relative;
+  background: linear-gradient(135deg, #fff9ec, #ead9b9);
+  border: 1px solid #b38b56;
+  border-left: 7px solid #704522;
+  padding: 18px;
+  border-radius: 5px;
+  margin: 15px 0;
+  box-shadow: 0 4px 8px #4a2d171c;
+}
+
+.book::after {
+  content: "📜";
+  position: absolute;
+  right: 18px;
+  top: 15px;
+  font-size: 25px;
+  opacity: .6;
+}
+
+.book h3 {
+  padding-right: 45px;
+}
+
+.free {
+  color: #39713b;
+  font-weight: 500;
+}
+
+.busy {
+  color: #a33125;
+  font-weight: 500;
+}
+
+/* ตาราง */
+.table {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff9ed;
+}
+
+td, th {
+  padding: 12px;
+  border-bottom: 1px solid #d7c09c;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  background: #704522;
+  color: #ffebc5;
+  font-weight: 500;
+}
+
+tr:hover td {
+  background: #f4e6cb;
+}
+
+.hidden {
+  display: none;
+}
+
+/* ลวดลายตกแต่ง */
+.decoration {
+  text-align: center;
+  color: #9a713d;
+  font-size: 22px;
+  margin: 10px 0 20px;
+  letter-spacing: 8px;
+}
+
+.footer {
+  text-align: center;
+  padding: 25px 10px;
+  background: #432817;
+  color: #e8d1a5;
+  border-top: 4px solid #b58a45;
+  font-family: 'Noto Serif Thai', serif;
+}
+
+/* โคมไฟ */
+.lantern {
+  position: fixed;
+  top: 0;
+  width: 42px;
+  height: 58px;
+  border-radius: 45% 45% 40% 40%;
+  background: linear-gradient(90deg, #8e2419, #d34a2d, #8e2419);
+  box-shadow: 0 0 25px #f5a13b66;
+  z-index: -1;
+  opacity: .8;
+}
+
+.lantern::before {
+  content: "";
+  position: absolute;
+  width: 2px;
+  height: 65px;
+  background: #8d672e;
+  left: 20px;
+  bottom: 58px;
+}
+
+.lantern::after {
+  content: "福";
+  position: absolute;
+  color: #f5d58a;
+  font-size: 19px;
+  left: 12px;
+  top: 15px;
+}
+
+.lantern.left { left: 20px; }
+.lantern.right { right: 20px; }
+
+@media(max-width:600px) {
+  header h2 { font-size: 23px; }
+  header::before { left: 3%; }
+  header::after { right: 3%; }
+  main { margin: 15px auto; padding: 10px; }
+  .card { padding: 20px 15px; }
+  .lantern { transform: scale(.7); }
+}
 </style>
 </head>
+
 <body>
+
+<div class="lantern left"></div>
+<div class="lantern right"></div>
+
 <header>
-<h2>📚 ระบบยืม-คืนหนังสือ</h2>
-<p>Library Management System</p>
-<nav id="nav"></nav>
+  <h2>🏮 หอหนังสือโบราณ 📚</h2>
+  <p>古代藏书阁 · ห้องสมุดแห่งปัญญา</p>
+  <nav id="nav"></nav>
 </header>
+
 <main id="app"></main>
+
+<footer class="footer">
+  <div class="decoration">❖ ✦ ❖</div>
+  <p>「 อ่านหนังสือหนึ่งเล่ม เปรียบเสมือนได้เดินทางพันลี้ 」</p>
+  <small>ระบบบริหารจัดการยืม-คืนหนังสือ</small>
+</footer>
 
 <script>
 const KEY="simpleLibraryV1";
+
 let db=JSON.parse(localStorage.getItem(KEY)||"null")||{
  users:[],
  books:[
@@ -45,154 +321,282 @@ let db=JSON.parse(localStorage.getItem(KEY)||"null")||{
  loans:[],
  nextId:4
 };
+
 let current=null;
 
 function save(){
  localStorage.setItem(KEY,JSON.stringify(db));
 }
+
 function esc(s){
  return String(s).replace(/[&<>"']/g,c=>({
  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
 }
+
 function nav(){
  document.getElementById("nav").innerHTML=current?
- `<button onclick="books()">รายการหนังสือ</button>
- <button onclick="historyPage()">ประวัติยืมคืน</button>
+ `<button onclick="books()">📚 รายการหนังสือ</button>
+ <button onclick="historyPage()">📜 ประวัติยืมคืน</button>
  ${current.role==="admin"?
- `<button onclick="members()">สมาชิก</button>
- <button onclick="addBook()">เพิ่มหนังสือ</button>
- <button onclick="borrowed()">หนังสือที่ถูกยืม</button>`:""}
+ `<button onclick="members()">👥 สมาชิก</button>
+ <button onclick="addBook()">✚ เพิ่มหนังสือ</button>
+ <button onclick="borrowed()">📖 หนังสือที่ถูกยืม</button>`:""}
  <button onclick="logout()">ออกจากระบบ</button>`:
  `<button onclick="login()">เข้าสู่ระบบ</button>
  <button onclick="register()">สมัครสมาชิก</button>`;
 }
+
 function page(html){
- document.getElementById("app").innerHTML=html;
+ document.getElementById("app").innerHTML=
+ `<div class="decoration">❖ ───── ✦ ───── ❖</div>${html}`;
 }
+
 function register(){
  nav();
- page(`<section class="card"><h3>สมัครสมาชิก</h3>
+ page(`<section class="card">
+ <h3>🏮 สมัครสมาชิกหอหนังสือ</h3>
  <form id="reg">
- <label>ชื่อ-นามสกุล</label><input name="name" required>
- <label>อีเมล</label><input name="email" type="email" required>
- <label>รหัสผ่าน</label><input name="password" type="password" minlength="6" required>
- <button>สมัครสมาชิก</button></form></section>`);
+ <label>ชื่อ-นามสกุล</label>
+ <input name="name" required>
+ <label>อีเมล</label>
+ <input name="email" type="email" required>
+ <label>รหัสผ่าน</label>
+ <input name="password" type="password" minlength="6" required>
+ <button>สมัครสมาชิก</button>
+ </form></section>`);
+
  document.getElementById("reg").onsubmit=e=>{
  e.preventDefault();
  let f=new FormData(e.target);
  let email=f.get("email").toLowerCase();
- if(db.users.some(u=>u.email===email))return alert("อีเมลนี้มีแล้ว");
- db.users.push({id:db.nextId++,name:f.get("name"),email,password:f.get("password"),role:"member"});
- save();alert("สมัครสมาชิกสำเร็จ");login();
+
+ if(db.users.some(u=>u.email===email))
+ return alert("อีเมลนี้มีแล้ว");
+
+ db.users.push({
+ id:db.nextId++,
+ name:f.get("name"),
+ email,
+ password:f.get("password"),
+ role:"member"
+ });
+
+ save();
+ alert("สมัครสมาชิกสำเร็จ");
+ login();
  };
 }
+
 function login(){
  nav();
- page(`<section class="card"><h3>เข้าสู่ระบบ</h3>
+ page(`<section class="card">
+ <h3>🏮 เข้าสู่หอหนังสือ</h3>
  <form id="log">
- <label>อีเมล</label><input name="email" type="email" required>
- <label>รหัสผ่าน</label><input name="password" type="password" required>
- <button>เข้าสู่ระบบ</button></form>
- <p>ผู้ดูแลระบบใช้บัญชี: admin / admin123</p></section>`);
+ <label>อีเมล หรือชื่อผู้ดูแลระบบ</label>
+ <input name="email" required>
+ <label>รหัสผ่าน</label>
+ <input name="password" type="password" required>
+ <button>เข้าสู่ระบบ</button>
+ </form>
+ <p>บัญชีผู้ดูแลระบบ: admin / admin123</p>
+ </section>`);
+
  document.getElementById("log").onsubmit=e=>{
  e.preventDefault();
  let f=new FormData(e.target);
  let email=f.get("email").toLowerCase();
  let password=f.get("password");
+
  if(email==="admin"&&password==="admin123"){
  current={id:0,name:"ผู้ดูแลระบบ",role:"admin"};
  }else{
  current=db.users.find(u=>u.email===email&&u.password===password);
  }
+
  if(!current)return alert("ข้อมูลเข้าสู่ระบบไม่ถูกต้อง");
- nav();books();
+
+ nav();
+ books();
  };
 }
-function logout(){current=null;nav();login()}
+
+function logout(){
+ current=null;
+ nav();
+ login();
+}
+
 function count(id){
  return db.loans.filter(l=>l.bookId===id&&!l.returned).length;
 }
+
 function books(){
  nav();
- page(`<h2>รายการหนังสือทั้งหมด</h2><div class="card" id="list"></div>`);
+ page(`<h2>📚 รายการหนังสือทั้งหมด</h2>
+ <div class="card" id="list"></div>`);
+
  document.getElementById("list").innerHTML=db.books.map(b=>{
  let available=b.qty-count(b.id);
+
  return `<div class="book">
  <h3>${esc(b.title)}</h3>
- <p>ผู้แต่ง: ${esc(b.author)}</p>
- <p>จำนวน: ${available}/${b.qty}</p>
- <p class="${available?"free":"busy"}">${available?"หนังสือว่าง สามารถยืมได้":"หนังสือถูกยืมหมดแล้ว"}</p>
+ <p>✒️ ผู้แต่ง: ${esc(b.author)}</p>
+ <p>📖 จำนวนหนังสือคงเหลือ: ${available}/${b.qty} เล่ม</p>
+ <p class="${available?"free":"busy"}">
+ ${available?"✓ หนังสือว่าง สามารถยืมได้":"✕ หนังสือถูกยืมหมดแล้ว"}
+ </p>
  ${current?.role==="member"?
- `<button ${available<=0?"disabled":""} onclick="borrow(${b.id})">ยืมหนังสือ</button>`:""}
+ `<button ${available<=0?"disabled":""}
+ onclick="borrow(${b.id})">ยืมหนังสือ</button>`:""}
  </div>`;
  }).join("")||"ยังไม่มีหนังสือ";
 }
+
 function borrow(id){
  if(!current)return login();
- if(count(id)>=db.books.find(b=>b.id===id).qty)return alert("หนังสือหมด");
+
+ let book=db.books.find(b=>b.id===id);
+
+ if(!book||count(id)>=book.qty)
+ return alert("หนังสือหมด");
+
  db.loans.push({
- id:db.nextId++,bookId:id,userId:current.id,
+ id:db.nextId++,
+ bookId:id,
+ userId:current.id,
  date:new Date().toLocaleDateString("th-TH"),
- returned:false,returnDate:""
+ returned:false,
+ returnDate:""
  });
- save();alert("ยืมหนังสือสำเร็จ");books();
+
+ save();
+ alert("ยืมหนังสือสำเร็จ");
+ books();
 }
+
 function historyPage(){
  nav();
- let rows=db.loans.filter(l=>current.role==="admin"||l.userId===current.id);
- page(`<h2>ประวัติการยืม-คืน</h2><div class="card table">
- <table><tr><th>หนังสือ</th><th>วันที่ยืม</th><th>วันที่คืน</th><th>สถานะ</th><th>จัดการ</th></tr>
+
+ let rows=db.loans.filter(l=>
+ current.role==="admin"||l.userId===current.id
+ );
+
+ page(`<h2>📜 ประวัติการยืม-คืน</h2>
+ <div class="card table">
+ <table>
+ <tr>
+ <th>หนังสือ</th>
+ <th>วันที่ยืม</th>
+ <th>วันที่คืน</th>
+ <th>สถานะ</th>
+ <th>จัดการ</th>
+ </tr>
+
  ${rows.map(l=>`<tr>
  <td>${esc(db.books.find(b=>b.id===l.bookId)?.title||"ลบแล้ว")}</td>
- <td>${l.date}</td><td>${l.returnDate||"-"}</td>
- <td>${l.returned?"คืนแล้ว":"กำลังยืม"}</td>
+ <td>${l.date}</td>
+ <td>${l.returnDate||"-"}</td>
+ <td>${l.returned?"✓ คืนแล้ว":"กำลังยืม"}</td>
  <td>${!l.returned&&l.userId===current.id?
  `<button onclick="returnBook(${l.id})">คืนหนังสือ</button>`:"-"}</td>
- </tr>`).join("")}</table></div>`);
-}
-function returnBook(id){
- let l=db.loans.find(x=>x.id===id);
- if(!l||l.returned)return;
- l.returned=true;l.returnDate=new Date().toLocaleDateString("th-TH");
- save();alert("คืนหนังสือสำเร็จ");historyPage();
-}
-function addBook(){
- if(current.role!=="admin")return;
- nav();
- page(`<section class="card"><h2>เพิ่มรายการหนังสือ</h2>
- <form id="add">
- <label>ชื่อหนังสือ</label><input name="title" required>
- <label>ผู้แต่ง</label><input name="author" required>
- <label>จำนวนหนังสือ</label><input name="qty" type="number" min="1" value="1" required>
- <button>บันทึกหนังสือ</button></form></section>`);
- document.getElementById("add").onsubmit=e=>{
- e.preventDefault();let f=new FormData(e.target);
- db.books.push({id:db.nextId++,title:f.get("title"),author:f.get("author"),qty:Number(f.get("qty"))});
- save();alert("เพิ่มหนังสือสำเร็จ");books();
- };
-}
-function members(){
- if(current.role!=="admin")return;
- nav();
- page(`<h2>ข้อมูลสมาชิก</h2><div class="card table">
- <table><tr><th>ชื่อ</th><th>อีเมล</th></tr>
- ${db.users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td></tr>`).join("")}
+ </tr>`).join("")}
+
  </table></div>`);
 }
+
+function returnBook(id){
+ let l=db.loans.find(x=>x.id===id);
+
+ if(!l||l.returned)return;
+
+ l.returned=true;
+ l.returnDate=new Date().toLocaleDateString("th-TH");
+
+ save();
+ alert("คืนหนังสือสำเร็จ");
+ historyPage();
+}
+
+function addBook(){
+ if(current.role!=="admin")return;
+
+ nav();
+
+ page(`<section class="card">
+ <h2>✚ เพิ่มหนังสือเข้าหอหนังสือ</h2>
+ <form id="add">
+ <label>ชื่อหนังสือ</label>
+ <input name="title" required>
+ <label>ผู้แต่ง</label>
+ <input name="author" required>
+ <label>จำนวนหนังสือ</label>
+ <input name="qty" type="number" min="1" value="1" required>
+ <button>บันทึกหนังสือ</button>
+ </form></section>`);
+
+ document.getElementById("add").onsubmit=e=>{
+ e.preventDefault();
+ let f=new FormData(e.target);
+
+ db.books.push({
+ id:db.nextId++,
+ title:f.get("title"),
+ author:f.get("author"),
+ qty:Number(f.get("qty"))
+ });
+
+ save();
+ alert("เพิ่มหนังสือสำเร็จ");
+ books();
+ };
+}
+
+function members(){
+ if(current.role!=="admin")return;
+
+ nav();
+
+ page(`<h2>👥 ข้อมูลสมาชิก</h2>
+ <div class="card table">
+ <table>
+ <tr><th>ชื่อ</th><th>อีเมล</th></tr>
+ ${db.users.map(u=>`
+ <tr>
+ <td>${esc(u.name)}</td>
+ <td>${esc(u.email)}</td>
+ </tr>`).join("")}
+ </table></div>`);
+}
+
 function borrowed(){
  if(current.role!=="admin")return;
+
  nav();
+
  let rows=db.loans.filter(l=>!l.returned);
- page(`<h2>รายการหนังสือที่ถูกยืม</h2><div class="card table">
- <table><tr><th>สมาชิก</th><th>หนังสือ</th><th>วันที่ยืม</th></tr>
+
+ page(`<h2>📖 รายการหนังสือที่ถูกยืม</h2>
+ <div class="card table">
+ <table>
+ <tr>
+ <th>สมาชิก</th>
+ <th>หนังสือ</th>
+ <th>วันที่ยืม</th>
+ </tr>
+
  ${rows.map(l=>`<tr>
  <td>${esc(db.users.find(u=>u.id===l.userId)?.name||"-")}</td>
  <td>${esc(db.books.find(b=>b.id===l.bookId)?.title||"-")}</td>
- <td>${l.date}</td></tr>`).join("")}
+ <td>${l.date}</td>
+ </tr>`).join("")}
+
  </table></div>`);
 }
-nav();login();
+
+nav();
+login();
 </script>
+
 </body>
 </html>
