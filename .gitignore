@@ -6,3 +6,12 @@ node_modules/
 dist/
 .angular/
 coverage/
+
+# SQLite database files
+*.db
+*.db-shm
+*.db-wal
+
+# Backup files
+*.backup
+*.bak
