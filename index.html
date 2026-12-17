@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบยืม-คืนหนังสือ</title>
+<style>
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f1f5f9;margin:0;color:#243047}
+header{background:#24527a;color:white;padding:20px;text-align:center}
+main{max-width:950px;margin:25px auto;padding:15px}
+.card{background:white;padding:20px;border-radius:12px;margin-bottom:15px;box-shadow:0 2px 10px #0001}
+input{padding:10px;width:100%;margin:7px 0 13px;border:1px solid #ccd5df;border-radius:7px}
+button{padding:9px 14px;border:0;border-radius:7px;background:#2563a0;color:white;cursor:pointer;margin:3px}
+button:disabled{background:#aaa;cursor:not-allowed}
+.secondary{background:#64748b}
+.danger{background:#dc5555}
+.book{border:1px solid #ddd;padding:15px;border-radius:10px;margin:10px 0}
+.free{color:green}.busy{color:red}
+nav{display:flex;flex-wrap:wrap;justify-content:center}
+table{width:100%;border-collapse:collapse}
+td,th{padding:9px;border-bottom:1px solid #ddd;text-align:left}
+.table{overflow:auto}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h2>📚 ระบบยืม-คืนหนังสือ</h2>
+<p>Library Management System</p>
+<nav id="nav"></nav>
+</header>
+<main id="app"></main>
+
+<script>
+const KEY="simpleLibraryV1";
+let db=JSON.parse(localStorage.getItem(KEY)||"null")||{
+ users:[],
+ books:[
+ {id:1,title:"การเขียนโปรแกรมเบื้องต้น",author:"สมชาย",qty:2},
+ {id:2,title:"ระบบฐานข้อมูล",author:"สมหญิง",qty:1},
+ {id:3,title:"เทคโนโลยีสารสนเทศ",author:"วิชัย",qty:3}
+ ],
+ loans:[],
+ nextId:4
+};
+let current=null;
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(db));
+}
+function esc(s){
+ return String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+function nav(){
+ document.getElementById("nav").innerHTML=current?
+ `<button onclick="books()">รายการหนังสือ</button>
+ <button onclick="historyPage()">ประวัติยืมคืน</button>
+ ${current.role==="admin"?
+ `<button onclick="members()">สมาชิก</button>
+ <button onclick="addBook()">เพิ่มหนังสือ</button>
+ <button onclick="borrowed()">หนังสือที่ถูกยืม</button>`:""}
+ <button onclick="logout()">ออกจากระบบ</button>`:
+ `<button onclick="login()">เข้าสู่ระบบ</button>
+ <button onclick="register()">สมัครสมาชิก</button>`;
+}
+function page(html){
+ document.getElementById("app").innerHTML=html;
+}
+function register(){
+ nav();
+ page(`<section class="card"><h3>สมัครสมาชิก</h3>
+ <form id="reg">
+ <label>ชื่อ-นามสกุล</label><input name="name" required>
+ <label>อีเมล</label><input name="email" type="email" required>
+ <label>รหัสผ่าน</label><input name="password" type="password" minlength="6" required>
+ <button>สมัครสมาชิก</button></form></section>`);
+ document.getElementById("reg").onsubmit=e=>{
+ e.preventDefault();
+ let f=new FormData(e.target);
+ let email=f.get("email").toLowerCase();
+ if(db.users.some(u=>u.email===email))return alert("อีเมลนี้มีแล้ว");
+ db.users.push({id:db.nextId++,name:f.get("name"),email,password:f.get("password"),role:"member"});
+ save();alert("สมัครสมาชิกสำเร็จ");login();
+ };
+}
+function login(){
+ nav();
+ page(`<section class="card"><h3>เข้าสู่ระบบ</h3>
+ <form id="log">
+ <label>อีเมล</label><input name="email" type="email" required>
+ <label>รหัสผ่าน</label><input name="password" type="password" required>
+ <button>เข้าสู่ระบบ</button></form>
+ <p>ผู้ดูแลระบบใช้บัญชี: admin / admin123</p></section>`);
+ document.getElementById("log").onsubmit=e=>{
+ e.preventDefault();
+ let f=new FormData(e.target);
+ let email=f.get("email").toLowerCase();
+ let password=f.get("password");
+ if(email==="admin"&&password==="admin123"){
+ current={id:0,name:"ผู้ดูแลระบบ",role:"admin"};
+ }else{
+ current=db.users.find(u=>u.email===email&&u.password===password);
+ }
+ if(!current)return alert("ข้อมูลเข้าสู่ระบบไม่ถูกต้อง");
+ nav();books();
+ };
+}
+function logout(){current=null;nav();login()}
+function count(id){
+ return db.loans.filter(l=>l.bookId===id&&!l.returned).length;
+}
+function books(){
+ nav();
+ page(`<h2>รายการหนังสือทั้งหมด</h2><div class="card" id="list"></div>`);
+ document.getElementById("list").innerHTML=db.books.map(b=>{
+ let available=b.qty-count(b.id);
+ return `<div class="book">
+ <h3>${esc(b.title)}</h3>
+ <p>ผู้แต่ง: ${esc(b.author)}</p>
+ <p>จำนวน: ${available}/${b.qty}</p>
+ <p class="${available?"free":"busy"}">${available?"หนังสือว่าง สามารถยืมได้":"หนังสือถูกยืมหมดแล้ว"}</p>
+ ${current?.role==="member"?
+ `<button ${available<=0?"disabled":""} onclick="borrow(${b.id})">ยืมหนังสือ</button>`:""}
+ </div>`;
+ }).join("")||"ยังไม่มีหนังสือ";
+}
+function borrow(id){
+ if(!current)return login();
+ if(count(id)>=db.books.find(b=>b.id===id).qty)return alert("หนังสือหมด");
+ db.loans.push({
+ id:db.nextId++,bookId:id,userId:current.id,
+ date:new Date().toLocaleDateString("th-TH"),
+ returned:false,returnDate:""
+ });
+ save();alert("ยืมหนังสือสำเร็จ");books();
+}
+function historyPage(){
+ nav();
+ let rows=db.loans.filter(l=>current.role==="admin"||l.userId===current.id);
+ page(`<h2>ประวัติการยืม-คืน</h2><div class="card table">
+ <table><tr><th>หนังสือ</th><th>วันที่ยืม</th><th>วันที่คืน</th><th>สถานะ</th><th>จัดการ</th></tr>
+ ${rows.map(l=>`<tr>
+ <td>${esc(db.books.find(b=>b.id===l.bookId)?.title||"ลบแล้ว")}</td>
+ <td>${l.date}</td><td>${l.returnDate||"-"}</td>
+ <td>${l.returned?"คืนแล้ว":"กำลังยืม"}</td>
+ <td>${!l.returned&&l.userId===current.id?
+ `<button onclick="returnBook(${l.id})">คืนหนังสือ</button>`:"-"}</td>
+ </tr>`).join("")}</table></div>`);
+}
+function returnBook(id){
+ let l=db.loans.find(x=>x.id===id);
+ if(!l||l.returned)return;
+ l.returned=true;l.returnDate=new Date().toLocaleDateString("th-TH");
+ save();alert("คืนหนังสือสำเร็จ");historyPage();
+}
+function addBook(){
+ if(current.role!=="admin")return;
+ nav();
+ page(`<section class="card"><h2>เพิ่มรายการหนังสือ</h2>
+ <form id="add">
+ <label>ชื่อหนังสือ</label><input name="title" required>
+ <label>ผู้แต่ง</label><input name="author" required>
+ <label>จำนวนหนังสือ</label><input name="qty" type="number" min="1" value="1" required>
+ <button>บันทึกหนังสือ</button></form></section>`);
+ document.getElementById("add").onsubmit=e=>{
+ e.preventDefault();let f=new FormData(e.target);
+ db.books.push({id:db.nextId++,title:f.get("title"),author:f.get("author"),qty:Number(f.get("qty"))});
+ save();alert("เพิ่มหนังสือสำเร็จ");books();
+ };
+}
+function members(){
+ if(current.role!=="admin")return;
+ nav();
+ page(`<h2>ข้อมูลสมาชิก</h2><div class="card table">
+ <table><tr><th>ชื่อ</th><th>อีเมล</th></tr>
+ ${db.users.map(u=>`<tr><td>${esc(u.name)}</td><td>${esc(u.email)}</td></tr>`).join("")}
+ </table></div>`);
+}
+function borrowed(){
+ if(current.role!=="admin")return;
+ nav();
+ let rows=db.loans.filter(l=>!l.returned);
+ page(`<h2>รายการหนังสือที่ถูกยืม</h2><div class="card table">
+ <table><tr><th>สมาชิก</th><th>หนังสือ</th><th>วันที่ยืม</th></tr>
+ ${rows.map(l=>`<tr>
+ <td>${esc(db.users.find(u=>u.id===l.userId)?.name||"-")}</td>
+ <td>${esc(db.books.find(b=>b.id===l.bookId)?.title||"-")}</td>
+ <td>${l.date}</td></tr>`).join("")}
+ </table></div>`);
+}
+nav();login();
+</script>
+</body>
+</html>
