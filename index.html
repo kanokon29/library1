@@ -80,9 +80,9 @@ async function home() {
   const seen = Object.fromEntries((await run(db.from('book_seen').select().eq('user_id', me.id))).map(x => [x.book_id, x.seen_at]));
   const news = books.filter(b => b.chapter_at && mine.has(b.id) && !(new Date(seen[b.id]) >= new Date(b.chapter_at)));
   $('#app').innerHTML = news.map(b => `<p role="alert">🔔 “${esc(b.title)}” มีการต่อบทแล้ว <button data-book="${b.id}">เปิดดู</button></p>`).join('') + `<p>${['', ...CATS].map(c => `<button data-cat="${c}" aria-pressed="${c === cat}">${c === cat ? '✓ ' : ''}${c || 'ทั้งหมด'}</button>`).join(' ')}</p>
-    <p><label>สถานะ (นิยาย) ${pick('stat', stat, [['','ทั้งหมด'],['true','จบแล้ว'],['false','ยังไม่จบ']])}</label>
+    <p style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:16px">${cat === 'นิยาย' ? `<label>สถานะนิยาย ${pick('stat', stat, [['','ทั้งหมด'],['true','จบแล้ว'],['false','ยังไม่จบ']])}</label>` : ''}
     <label>เรียงตาม ${pick('sort', sort, Object.entries(SORTS).map(([k,v]) => [k, v[0]]))}</label></p>` + (list.length ? `<div class="grid">${list.map(b => `<button class="book" data-book="${b.id}">
-    <img src="${esc(cover(b.cover_path))}" alt=""><h3>${esc(b.title)}</h3>${esc(b.author)}<br><small>${status(b)}</small></button>`).join('')}</div>`
+    <img src="${esc(cover(b.cover_path))}" alt=""><h3>${esc(b.title)}</h3>${esc(b.author)}${cat === 'นิยาย' ? `<br><small>${status(b)}</small>` : ''}</button>`).join('')}</div>`
     : '<p>ไม่พบหนังสือตามตัวกรองนี้</p>');
 }
 
@@ -124,7 +124,7 @@ async function admin() {
   $('#app').innerHTML = `<h2>เพิ่มหนังสือ</h2><form id="add">
     <label>ชื่อหนังสือ<input name="t" required></label><label>ผู้แต่ง<input name="a" required></label>
     <label>หมวดหมู่<br><select name="cat">${opts()}</select></label><br>
-    <label>สถานะ (เฉพาะนิยาย)<br><select name="fin">${stOpts()}</select></label><br>
+    <label class="fin" hidden>สถานะนิยาย<br><select name="fin">${stOpts()}</select><br></label>
     <label>รูปภาพ (ไม่เกิน 2 MB)<input name="img" type="file" accept="image/jpeg,image/png,image/webp" required></label>
     <label>เรื่องย่อ<textarea name="s" rows="3" required></textarea></label>
     <label>เนื้อหาฉบับเต็ม<textarea name="c" rows="10" required></textarea></label><button>เพิ่มหนังสือ</button></form>
@@ -132,7 +132,7 @@ async function admin() {
     <h2>ประวัติทั้งหมด</h2>${table(head, rows(loans))}
     <h2>สมาชิก</h2>${table(['ชื่อ','อีเมล','สิทธิ์','สมัครเมื่อ'], users.map(u => [esc(u.full_name), esc(u.email), u.role, date(u.created_at)]))}
     <h2>หนังสือทั้งหมด</h2>${table(['ชื่อ','หมวดหมู่','สถานะ (นิยาย)',''], books.map(b => [esc(b.title), `<select aria-label="หมวดหมู่" data-setcat="${b.id}">${opts(b.category)}</select>`,
-      b.category === 'นิยาย' ? `<select aria-label="สถานะ" data-setfin="${b.id}">${stOpts(b.finished)}</select>` : '-', `<button data-edit="${b.id}">แก้ไข / ต่อบท</button> <button class="del" data-del="${b.id}" data-img="${esc(b.cover_path)}">ลบหนังสือ</button>`]))}`;
+      b.category === 'นิยาย' ? `<select aria-label="สถานะ" data-setfin="${b.id}">${stOpts(b.finished)}</select>` : '-', `<button data-edit="${b.id}">แก้ไข</button> ${b.category === 'นิยาย' && !b.finished ? `<button data-chap="${b.id}">เพิ่มเนื้อหาใหม่</button>` : ''} <button class="del" data-del="${b.id}" data-img="${esc(b.cover_path)}">ลบหนังสือ</button>`]))}`;
   $('#add').onsubmit = safe(async e => {
     e.preventDefault();
     const f = e.target, file = f.img.files[0], btn = f.querySelector('button');
@@ -148,22 +148,21 @@ async function admin() {
   });
 }
 
-async function editView(id) {
+async function editView(id, chapter) {
   const b = await run(db.from('books').select().eq('id', id).single());
   const c = await run(db.from('book_contents').select().eq('book_id', id).single());
   $('#app').innerHTML = `<p><button data-go="admin">กลับ</button></p>
-  ${b.category === 'นิยาย' && !b.finished ? `<h2>ต่อบทใหม่</h2><form id="chap">
+  ${chapter ? `<h2>เพิ่มเนื้อหาใหม่: ${esc(b.title)}</h2><form id="chap">
     <label>ชื่อตอน<input name="t" required></label><label>เนื้อเรื่อง<textarea name="c" rows="10" required></textarea></label>
-    <button>เผยแพร่ตอนใหม่</button></form>` : ''}
-  <h2>แก้ไขหนังสือ</h2><form id="edit">
+    <button>เผยแพร่ตอนใหม่</button></form>` : `<h2>แก้ไขหนังสือ</h2><form id="edit">
     <label>ชื่อหนังสือ<input name="t" value="${esc(b.title)}" required></label>
     <label>ผู้แต่ง<input name="a" value="${esc(b.author)}" required></label>
     <label>หมวดหมู่<br><select name="cat">${opts(b.category)}</select></label><br>
-    <label>สถานะ (เฉพาะนิยาย)<br><select name="fin">${stOpts(b.finished)}</select></label><br>
+    <label class="fin" ${b.category === 'นิยาย' ? '' : 'hidden'}>สถานะนิยาย<br><select name="fin">${stOpts(b.finished)}</select><br></label>
     <label>เปลี่ยนรูปภาพ (ไม่เลือก = ใช้รูปเดิม)<input name="img" type="file" accept="image/jpeg,image/png,image/webp"></label>
     <label>เรื่องย่อ<textarea name="s" rows="3" required>\n${esc(b.synopsis)}</textarea></label>
     <label>เนื้อหาฉบับเต็ม<textarea name="c" rows="14" required>\n${esc(c.content)}</textarea></label>
-    <button>บันทึกการแก้ไข</button></form>`;
+    <button>บันทึกการแก้ไข</button></form>`}`;
   const submit = (sel, work) => { const f = $(sel); if (f) f.onsubmit = safe(async e => {
     e.preventDefault();
     const btn = f.querySelector('button'); btn.disabled = true;
@@ -171,7 +170,7 @@ async function editView(id) {
   }); };
   submit('#chap', async f => {
     await run(db.rpc('add_chapter', {p_book:id, p_title:f.t.value, p_text:f.c.value}));
-    await editView(id); say('เพิ่มตอนใหม่แล้ว');
+    await editView(id, true); say('เพิ่มตอนใหม่แล้ว');
   });
   submit('#edit', async f => {
     const file = f.img.files[0];
@@ -193,11 +192,12 @@ document.onclick = safe(async e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
   clearTimeout(timer);
-  if (d.cat !== undefined) { cat = d.cat; return home(); }
+  if (d.cat !== undefined) { cat = d.cat; if (cat !== 'นิยาย') stat = ''; return home(); }
   if (d.go === 'out') { await run(db.auth.signOut()); authView(); }
   else if (d.go) await ({home, history, admin})[d.go]();
   else if (d.book) await detail(d.book);
   else if (d.edit) await editView(d.edit);
+  else if (d.chap) await editView(d.chap, true);
   else if (d.borrow) { await run(db.rpc('borrow_book', {p_book:d.borrow})); await detail(d.borrow); }
   else if (d.return) { await run(db.rpc('return_book', {p_book:d.return})); d.list ? await history() : await detail(d.return); }
   else if (d.del) {
@@ -209,10 +209,11 @@ document.onclick = safe(async e => {
 });
 
 document.onchange = safe(async e => {
+  if (e.target.name === 'cat') return void (e.target.form.querySelector('.fin').hidden = e.target.value !== 'นิยาย');
   const view = e.target.dataset.view;
   if (view) { view === 'stat' ? stat = e.target.value : sort = e.target.value; return home(); }
   const fin = e.target.dataset.setfin;
-  if (fin) { await run(db.rpc('set_finished', {p_book:fin, p_finished:e.target.value === 'true'})); return say('บันทึกสถานะแล้ว'); }
+  if (fin) { await run(db.rpc('set_finished', {p_book:fin, p_finished:e.target.value === 'true'})); await admin(); return say('บันทึกสถานะแล้ว'); }
   const id = e.target.dataset.setcat; if (!id) return;
   await run(db.rpc('set_category', {p_book:id, p_category:e.target.value}));
   await admin(); say('บันทึกหมวดหมู่แล้ว');
