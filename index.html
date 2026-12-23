@@ -18,6 +18,7 @@ img{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--line);border-l
 .stamp{color:var(--red);border:2px solid;padding:0 8px;display:inline-block;transform:rotate(-3deg)}
 .text{white-space:pre-wrap;background:var(--card);padding:20px;max-width:70ch}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+.comic{max-width:700px;margin:auto}.comic img{display:block;aspect-ratio:auto;height:auto;border:0}
 #msg{color:var(--red)}
 </style></head><body>
 <header><h1>ห้องสมุดออนไลน์</h1><nav id="nav"></nav></header>
@@ -43,6 +44,41 @@ const say = t => $('#msg').textContent = t;
 const run = async q => { const {data, error} = await q; if (error) throw error; return data; };
 const safe = fn => async (...a) => { say(''); try { await fn(...a); } catch (e) { say('ทำรายการไม่สำเร็จ: ' + e.message); } };
 const cover = p => p ? db.storage.from('covers').getPublicUrl(p).data.publicUrl : '';
+
+let pg;
+const ACCEPT = 'image/jpeg,image/png,image/webp';
+const sign = async paths => paths.length ? run(db.storage.from('comics').createSignedUrls(paths, 600)) : [];
+async function uploadPages(list) {
+  const files = [...list].sort((a,b) => a.name.localeCompare(b.name, 'th', {numeric:true}));
+  if (files.some(f => f.size > 2e6)) throw new Error('มีภาพใหญ่เกิน 2 MB');
+  const paths = [];
+  try {
+    for (const f of files) {
+      const path = crypto.randomUUID() + '.' + f.type.split('/')[1];
+      await run(db.storage.from('comics').upload(path, f)); paths.push(path);
+    }
+  } catch (e) { if (paths.length) await db.storage.from('comics').remove(paths); throw e; }
+  return paths;
+}
+async function pagesView(id) {
+  const b = await run(db.from('books').select().eq('id', id).single());
+  const c = await run(db.from('book_contents').select().eq('book_id', id).single());
+  pg = {id, pages:c.pages};
+  const urls = await sign(c.pages);
+  $('#app').innerHTML = `<p><button data-go="admin">กลับ</button></p><h2>หน้าภาพ: ${esc(b.title)}</h2>
+    <label>เพิ่มภาพต่อท้าย<input id="more" type="file" multiple accept="${ACCEPT}"></label>
+    ${urls.map((u,i) => `<div><p>หน้า ${i+1} ${i ? `<button data-up="${i}">เลื่อนขึ้น</button>` : ''} <button class="del" data-rm="${i}">ลบภาพ</button></p>
+    <img src="${esc(u.signedUrl)}" alt="หน้า ${i+1}" style="max-width:160px"></div>`).join('')}`;
+}
+const strip = srcs => `<div class="comic">${srcs.map(u => `<img src="${esc(u)}" alt="">`).join('')}</div>`;
+async function peekView(id) {
+  const b = await run(db.from('books').select().eq('id', id).single());
+  const c = await run(db.from('book_contents').select().eq('book_id', id).single());
+  const urls = await sign(c.pages);
+  $('#app').innerHTML = `<p><button data-go="admin">กลับ</button></p><h2>มุมมองผู้อ่าน: ${esc(b.title)}</h2>
+    ${urls.length ? strip(urls.map(u => u.signedUrl)) : '<p>ยังไม่มีภาพ</p>'}`;
+}
+const savePages = pages => run(db.rpc('set_pages', {p_book:pg.id, p_pages:pages}));
 
 const load = safe(async () => {
   const {data:{session}} = await db.auth.getSession();
@@ -90,11 +126,13 @@ async function detail(id) {
   const b = await run(db.from('books').select().eq('id', id).single());
   const loan = await run(db.from('loans').select().eq('book_id', id).eq('user_id', me.id).is('returned_at', null).gt('due_at', new Date().toISOString()).maybeSingle());
   const c = loan && await run(db.from('book_contents').select().eq('book_id', id).maybeSingle());
+  const urls = b.category === 'การ์ตูน' && c ? await sign(c.pages) : [];
   if (b.chapter_at) await run(db.rpc('mark_seen', {p_book:id}));
   $('#app').innerHTML = `<img src="${esc(cover(b.cover_path))}" alt="" style="max-width:200px">
    <h2>${esc(b.title)}</h2><p>ผู้แต่ง: ${esc(b.author)}<br>หมวดหมู่: ${esc(b.category)}${status(b) && '<br>สถานะ: ' + status(b)}</p><h3>เรื่องย่อ</h3><p style="white-space:pre-wrap">${esc(b.synopsis)}</p>
    ${loan ? `<p class="stamp">คืนอัตโนมัติ ${date(loan.due_at)}</p><p><button data-return="${b.id}">คืนหนังสือ</button></p>
-     <h3>เนื้อหาฉบับเต็ม</h3><div class="text">${esc(c?.content)}</div>`
+     <h3>เนื้อหาฉบับเต็ม</h3>${c?.content ? `<div class="text">${esc(c.content)}</div>` : ''}
+     <div class="comic">${urls.map((u,i) => `<img src="${esc(u.signedUrl)}" alt="หน้า ${i+1}">`).join('')}</div>`
    : `<button data-borrow="${b.id}">ยืมหนังสือ 3 วัน</button><p>ยืมหนังสือเพื่ออ่านฉบับเต็ม</p>`}`;
   if (loan) timer = setTimeout(safe(() => detail(id)), Math.max(new Date(loan.due_at) - Date.now(), 0) + 1000);
 }
@@ -127,12 +165,15 @@ async function admin() {
     <label class="fin" hidden>สถานะนิยาย<br><select name="fin">${stOpts()}</select><br></label>
     <label>รูปภาพ (ไม่เกิน 2 MB)<input name="img" type="file" accept="image/jpeg,image/png,image/webp" required></label>
     <label>เรื่องย่อ<textarea name="s" rows="3" required></textarea></label>
-    <label>เนื้อหาฉบับเต็ม<textarea name="c" rows="10" required></textarea></label><button>เพิ่มหนังสือ</button></form>
+    <label class="txt">เนื้อหาฉบับเต็ม<textarea name="c" rows="10" required></textarea></label>
+    <label class="pic" hidden>ภาพการ์ตูนตามลำดับ (เลือกได้หลายภาพ)<input name="pages" type="file" multiple accept="${ACCEPT}"></label>
+    <div id="peek"></div>
+    <button>เพิ่มหนังสือ</button></form>
     <h2>กำลังถูกยืม</h2>${table(head, rows(loans.filter(x => !back(x))))}
     <h2>ประวัติทั้งหมด</h2>${table(head, rows(loans))}
     <h2>สมาชิก</h2>${table(['ชื่อ','อีเมล','สิทธิ์','สมัครเมื่อ'], users.map(u => [esc(u.full_name), esc(u.email), u.role, date(u.created_at)]))}
     <h2>หนังสือทั้งหมด</h2>${table(['ชื่อ','หมวดหมู่','สถานะ (นิยาย)',''], books.map(b => [esc(b.title), `<select aria-label="หมวดหมู่" data-setcat="${b.id}">${opts(b.category)}</select>`,
-      b.category === 'นิยาย' ? `<select aria-label="สถานะ" data-setfin="${b.id}">${stOpts(b.finished)}</select>` : '-', `<button data-edit="${b.id}">แก้ไข</button> ${b.category === 'นิยาย' && !b.finished ? `<button data-chap="${b.id}">เพิ่มเนื้อหาใหม่</button>` : ''} <button class="del" data-del="${b.id}" data-img="${esc(b.cover_path)}">ลบหนังสือ</button>`]))}`;
+      b.category === 'นิยาย' ? `<select aria-label="สถานะ" data-setfin="${b.id}">${stOpts(b.finished)}</select>` : '-', `<button data-edit="${b.id}">แก้ไข</button> ${b.category === 'การ์ตูน' ? `<button data-peek="${b.id}">ดูมุมมองผู้อ่าน</button> <button data-pages="${b.id}">จัดการหน้าภาพ</button>` : ''} ${b.category === 'นิยาย' && !b.finished ? `<button data-chap="${b.id}">เพิ่มเนื้อหาใหม่</button>` : ''} <button class="del" data-del="${b.id}" data-img="${esc(b.cover_path)}">ลบหนังสือ</button>`]))}`;
   $('#add').onsubmit = safe(async e => {
     e.preventDefault();
     const f = e.target, file = f.img.files[0], btn = f.querySelector('button');
@@ -141,8 +182,19 @@ async function admin() {
     try {
       const path = crypto.randomUUID() + '.' + file.type.split('/')[1];
       await run(db.storage.from('covers').upload(path, file));
-      const {error} = await db.rpc('add_book', {p_title:f.elements.t.value, p_author:f.a.value, p_synopsis:f.s.value, p_content:f.c.value, p_cover:path, p_category:f.elements.cat.value, p_finished:f.elements.fin.value === 'true'});
-      if (error) { await db.storage.from('covers').remove([path]); throw error; }
+      let pages = [];
+      try {
+        const base = {p_title:f.elements.t.value, p_author:f.a.value, p_synopsis:f.s.value, p_cover:path};
+        if (f.elements.cat.value === 'การ์ตูน') {
+          if (!f.pages.files.length) throw new Error('กรุณาเลือกภาพการ์ตูน');
+          pages = await uploadPages(f.pages.files);
+          await run(db.rpc('add_comic', {...base, p_pages:pages}));
+        } else await run(db.rpc('add_book', {...base, p_content:f.c.value, p_category:f.elements.cat.value, p_finished:f.elements.fin.value === 'true'}));
+      } catch (error) {
+        await db.storage.from('covers').remove([path]);
+        if (pages.length) await db.storage.from('comics').remove(pages);
+        throw error;
+      }
       await admin(); say('เพิ่มหนังสือแล้ว');
     } finally { btn.disabled = false; }
   });
@@ -161,7 +213,7 @@ async function editView(id, chapter) {
     <label class="fin" ${b.category === 'นิยาย' ? '' : 'hidden'}>สถานะนิยาย<br><select name="fin">${stOpts(b.finished)}</select><br></label>
     <label>เปลี่ยนรูปภาพ (ไม่เลือก = ใช้รูปเดิม)<input name="img" type="file" accept="image/jpeg,image/png,image/webp"></label>
     <label>เรื่องย่อ<textarea name="s" rows="3" required>\n${esc(b.synopsis)}</textarea></label>
-    <label>เนื้อหาฉบับเต็ม<textarea name="c" rows="14" required>\n${esc(c.content)}</textarea></label>
+    <label class="txt" ${b.category === 'การ์ตูน' ? 'hidden' : ''}>เนื้อหาฉบับเต็ม<textarea name="c" rows="14" ${b.category === 'การ์ตูน' ? '' : 'required'}>\n${esc(c.content)}</textarea></label>
     <button>บันทึกการแก้ไข</button></form>`}`;
   const submit = (sel, work) => { const f = $(sel); if (f) f.onsubmit = safe(async e => {
     e.preventDefault();
@@ -197,19 +249,49 @@ document.onclick = safe(async e => {
   else if (d.go) await ({home, history, admin})[d.go]();
   else if (d.book) await detail(d.book);
   else if (d.edit) await editView(d.edit);
+  else if (d.pages) await pagesView(d.pages);
+  else if (d.peek) await peekView(d.peek);
+  else if (d.up) {
+    const list = [...pg.pages], i = +d.up;
+    [list[i-1], list[i]] = [list[i], list[i-1]];
+    await savePages(list); await pagesView(pg.id);
+  }
+  else if (d.rm) {
+    if (b.textContent !== 'กดอีกครั้งเพื่อลบ') return b.textContent = 'กดอีกครั้งเพื่อลบ';
+    await savePages(pg.pages.filter((_, i) => i !== +d.rm));
+    await db.storage.from('comics').remove([pg.pages[+d.rm]]); await pagesView(pg.id);
+  }
   else if (d.chap) await editView(d.chap, true);
   else if (d.borrow) { await run(db.rpc('borrow_book', {p_book:d.borrow})); await detail(d.borrow); }
   else if (d.return) { await run(db.rpc('return_book', {p_book:d.return})); d.list ? await history() : await detail(d.return); }
   else if (d.del) {
     if (b.textContent !== 'กดอีกครั้งเพื่อลบ') return b.textContent = 'กดอีกครั้งเพื่อลบ';
+    const old = await run(db.from('book_contents').select().eq('book_id', d.del).maybeSingle());
     await run(db.from('books').delete().eq('id', d.del));
+    if (old?.pages?.length) await db.storage.from('comics').remove(old.pages);
     if (d.img) await db.storage.from('covers').remove([d.img]);
     await admin();
   }
 });
 
 document.onchange = safe(async e => {
-  if (e.target.name === 'cat') return void (e.target.form.querySelector('.fin').hidden = e.target.value !== 'นิยาย');
+  if (e.target.name === 'cat') {
+    const f = e.target.form, comic = e.target.value === 'การ์ตูน', pic = f.querySelector('.pic');
+    f.querySelector('.fin').hidden = e.target.value !== 'นิยาย';
+    f.querySelector('.txt').hidden = comic; f.elements.c.required = !comic;
+    if (pic) { pic.hidden = !comic; f.querySelector('#peek').hidden = !comic; }
+    return;
+  }
+  if (e.target.name === 'pages') {
+    const files = [...e.target.files].sort((a,b) => a.name.localeCompare(b.name, 'th', {numeric:true}));
+    $('#peek').innerHTML = files.length ? '<h3>ตัวอย่างมุมมองผู้อ่าน</h3>' + strip(files.map(f => URL.createObjectURL(f))) : '';
+    return;
+  }
+  if (e.target.id === 'more') {
+    say('กำลังอัปโหลด…');
+    const added = await uploadPages(e.target.files);
+    await savePages([...pg.pages, ...added]); await pagesView(pg.id); return say('เพิ่มภาพแล้ว');
+  }
   const view = e.target.dataset.view;
   if (view) { view === 'stat' ? stat = e.target.value : sort = e.target.value; return home(); }
   const fin = e.target.dataset.setfin;
