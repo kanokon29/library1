@@ -1,602 +1,148 @@
-
-<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>หอหนังสือโบราณ | ระบบยืม-คืนหนังสือ</title>
-
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ห้องสมุดออนไลน์</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&family=Trirong:wght@600&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&family=Noto+Serif+Thai:wght@400;500;600;700&display=swap');
-
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  color: #49301e;
-  font-family: 'Kanit', sans-serif;
-  background-color: #eadbc1;
-  background-image:
-    linear-gradient(90deg, #5a3825 0%, transparent 8%, transparent 92%, #5a3825 100%),
-    repeating-linear-gradient(
-      90deg,
-      #d8c09a 0px,
-      #d8c09a 5px,
-      #e8d6b8 5px,
-      #e8d6b8 90px
-    );
-}
-
-/* ส่วนหัว */
-header {
-  position: relative;
-  text-align: center;
-  color: #f7e6c5;
-  padding: 30px 15px 24px;
-  background:
-    linear-gradient(rgba(48, 25, 13, .92), rgba(69, 37, 19, .96)),
-    repeating-linear-gradient(90deg, #57351f 0 20px, #70482a 20px 40px);
-  border-bottom: 6px solid #b58a45;
-  box-shadow: 0 5px 18px #24140780;
-}
-
-header::before,
-header::after {
-  content: "❖";
-  position: absolute;
-  top: 28px;
-  color: #d8b46c;
-  font-size: 30px;
-}
-
-header::before { left: 8%; }
-header::after { right: 8%; }
-
-header h2 {
-  margin: 0;
-  font-family: 'Noto Serif Thai', serif;
-  font-size: 30px;
-  color: #f5d99d;
-  letter-spacing: 2px;
-  text-shadow: 2px 3px 5px #000;
-}
-
-header p {
-  margin: 7px 0 15px;
-  color: #d7bd91;
-  letter-spacing: 3px;
-  font-size: 13px;
-}
-
-/* เมนู */
-nav {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-
-/* ปุ่ม */
-button {
-  padding: 10px 17px;
-  border: 1px solid #c39a55;
-  border-radius: 5px;
-  background: linear-gradient(135deg, #80502c, #4d2c19);
-  color: #ffebc5;
-  font-family: 'Kanit', sans-serif;
-  cursor: pointer;
-  margin: 3px;
-  transition: .25s;
-  box-shadow: 0 3px 5px #24140735;
-}
-
-button:hover {
-  background: linear-gradient(135deg, #aa7841, #70421f);
-  transform: translateY(-2px);
-}
-
-button:disabled {
-  background: #aaa;
-  border-color: #aaa;
-  cursor: not-allowed;
-  transform: none;
-}
-
-.secondary { background: #78604a; }
-.danger { background: #963f32; }
-
-/* พื้นที่เนื้อหา */
-main {
-  max-width: 950px;
-  margin: 30px auto;
-  padding: 15px;
-  min-height: 65vh;
-  position: relative;
-}
-
-/* กล่องเนื้อหา */
-.card {
-  background: rgba(250, 240, 220, .97);
-  padding: 25px;
-  border-radius: 7px;
-  margin-bottom: 20px;
-  border: 2px solid #9b7041;
-  outline: 1px solid #d1b47b;
-  outline-offset: -7px;
-  box-shadow: 0 8px 20px #3a211444;
-}
-
-h2, h3 {
-  font-family: 'Noto Serif Thai', serif;
-  color: #653d20;
-}
-
-h2 {
-  text-align: center;
-  text-shadow: 1px 1px #fff0d0;
-}
-
-h3 {
-  margin-top: 0;
-}
-
-/* ช่องกรอกข้อมูล */
-input {
-  width: 100%;
-  padding: 12px;
-  margin: 7px 0 15px;
-  border: 1px solid #b99a6d;
-  border-radius: 5px;
-  background: #fffaf0;
-  color: #49301e;
-  font-family: 'Kanit', sans-serif;
-}
-
-input:focus {
-  outline: 2px solid #a77a3e;
-}
-
-/* หนังสือ */
-.book {
-  position: relative;
-  background: linear-gradient(135deg, #fff9ec, #ead9b9);
-  border: 1px solid #b38b56;
-  border-left: 7px solid #704522;
-  padding: 18px;
-  border-radius: 5px;
-  margin: 15px 0;
-  box-shadow: 0 4px 8px #4a2d171c;
-}
-
-.book::after {
-  content: "📜";
-  position: absolute;
-  right: 18px;
-  top: 15px;
-  font-size: 25px;
-  opacity: .6;
-}
-
-.book h3 {
-  padding-right: 45px;
-}
-
-.free {
-  color: #39713b;
-  font-weight: 500;
-}
-
-.busy {
-  color: #a33125;
-  font-weight: 500;
-}
-
-/* ตาราง */
-.table {
-  overflow-x: auto;
-}
-
-table {
-  width: 100%;
-  border-collapse: collapse;
-  background: #fff9ed;
-}
-
-td, th {
-  padding: 12px;
-  border-bottom: 1px solid #d7c09c;
-  text-align: left;
-  white-space: nowrap;
-}
-
-th {
-  background: #704522;
-  color: #ffebc5;
-  font-weight: 500;
-}
-
-tr:hover td {
-  background: #f4e6cb;
-}
-
-.hidden {
-  display: none;
-}
-
-/* ลวดลายตกแต่ง */
-.decoration {
-  text-align: center;
-  color: #9a713d;
-  font-size: 22px;
-  margin: 10px 0 20px;
-  letter-spacing: 8px;
-}
-
-.footer {
-  text-align: center;
-  padding: 25px 10px;
-  background: #432817;
-  color: #e8d1a5;
-  border-top: 4px solid #b58a45;
-  font-family: 'Noto Serif Thai', serif;
-}
-
-/* โคมไฟ */
-.lantern {
-  position: fixed;
-  top: 0;
-  width: 42px;
-  height: 58px;
-  border-radius: 45% 45% 40% 40%;
-  background: linear-gradient(90deg, #8e2419, #d34a2d, #8e2419);
-  box-shadow: 0 0 25px #f5a13b66;
-  z-index: -1;
-  opacity: .8;
-}
-
-.lantern::before {
-  content: "";
-  position: absolute;
-  width: 2px;
-  height: 65px;
-  background: #8d672e;
-  left: 20px;
-  bottom: 58px;
-}
-
-.lantern::after {
-  content: "福";
-  position: absolute;
-  color: #f5d58a;
-  font-size: 19px;
-  left: 12px;
-  top: 15px;
-}
-
-.lantern.left { left: 20px; }
-.lantern.right { right: 20px; }
-
-@media(max-width:600px) {
-  header h2 { font-size: 23px; }
-  header::before { left: 3%; }
-  header::after { right: 3%; }
-  main { margin: 15px auto; padding: 10px; }
-  .card { padding: 20px 15px; }
-  .lantern { transform: scale(.7); }
-}
-</style>
-</head>
-
-<body>
-
-<div class="lantern left"></div>
-<div class="lantern right"></div>
-
-<header>
-  <h2>🏮 หอหนังสือโบราณ 📚</h2>
-  <p>古代藏书阁 · ห้องสมุดแห่งปัญญา</p>
-  <nav id="nav"></nav>
-</header>
-
-<main id="app"></main>
-
-<footer class="footer">
-  <div class="decoration">❖ ✦ ❖</div>
-  <p>「 อ่านหนังสือหนึ่งเล่ม เปรียบเสมือนได้เดินทางพันลี้ 」</p>
-  <small>ระบบบริหารจัดการยืม-คืนหนังสือ</small>
-</footer>
-
+:root{color-scheme:light;--bg:#eef1ee;--card:#fff;--ink:#17283a;--green:#1f5c4a;--red:#b3342d;--line:#c5cec8}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121b22;--card:#1b2731;--ink:#e6ece8;--green:#6fc2a6;--red:#f08078;--line:#394a54}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Sarabun,sans-serif}
+header,main{max-width:900px;margin:auto;padding:16px}header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:4px double var(--green)}
+h1,h2,h3{font-family:Trirong,serif;line-height:1.4}h1{margin:0 auto 0 0;font-size:1.5rem}
+button,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:6px 12px}
+button{cursor:pointer;border-color:var(--green);color:var(--green);font-weight:600}.del{color:var(--red);border-color:var(--red)}
+input,textarea{width:100%;display:block;margin:4px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px}
+.book{cursor:pointer;text-align:left;padding:0;border:0;background:none;color:inherit}
+img{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--line);border-left:6px solid var(--green)}
+.stamp{color:var(--red);border:2px solid;padding:0 8px;display:inline-block;transform:rotate(-3deg)}
+.text{white-space:pre-wrap;background:var(--card);padding:20px;max-width:70ch}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+#msg{color:var(--red)}
+</style></head><body>
+<header><h1>ห้องสมุดออนไลน์</h1><nav id="nav"></nav></header>
+<main><p id="msg" role="status"></p><div id="app">กำลังโหลด…</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
-const KEY="simpleLibraryV1";
+const URL_ = "https://dehbbcamnosmarzeqoqj.supabase.co";
+const KEY = "sb_publishable_hU45KMo8m3KW-2jRtpjYLA_2t8rO_7S";
 
-let db=JSON.parse(localStorage.getItem(KEY)||"null")||{
- users:[],
- books:[
- {id:1,title:"การเขียนโปรแกรมเบื้องต้น",author:"สมชาย",qty:2},
- {id:2,title:"ระบบฐานข้อมูล",author:"สมหญิง",qty:1},
- {id:3,title:"เทคโนโลยีสารสนเทศ",author:"วิชัย",qty:3}
- ],
- loans:[],
- nextId:4
-};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const date = d => d ? new Date(d).toLocaleString('th-TH') : '-';
+let db, me;
+const say = t => $('#msg').textContent = t;
+const run = async q => { const {data, error} = await q; if (error) throw error; return data; };
+const safe = fn => async (...a) => { say(''); try { await fn(...a); } catch (e) { say('ทำรายการไม่สำเร็จ: ' + e.message); } };
+const cover = p => p ? db.storage.from('covers').getPublicUrl(p).data.publicUrl : '';
 
-let current=null;
+const load = safe(async () => {
+  const {data:{session}} = await db.auth.getSession();
+  if (!session) return authView();
+  me = await run(db.from('profiles').select().eq('id', session.user.id).single());
+  $('#nav').innerHTML = `<button data-go="home">หนังสือ</button> <button data-go="history">ประวัติของฉัน</button>
+    ${me.role === 'admin' ? '<button data-go="admin">ผู้ดูแล</button>' : ''} <button data-go="out">ออกจากระบบ</button>`;
+  await home();
+});
 
-function save(){
- localStorage.setItem(KEY,JSON.stringify(db));
+function authView() {
+  $('#nav').innerHTML = '';
+  $('#app').innerHTML = `<h2>เข้าสู่ระบบ</h2><form id="auth" style="max-width:360px">
+  <label>ชื่อ (ใช้ตอนสมัคร)<input name="name"></label>
+  <label>อีเมล<input name="email" type="email" required></label>
+  <label>รหัสผ่าน<input name="pass" type="password" minlength="6" required></label>
+  <button value="in">เข้าสู่ระบบ</button> <button value="up">สมัครสมาชิก</button></form>`;
+  $('#auth').onsubmit = safe(async e => {
+    e.preventDefault();
+    const f = e.target, email = f.email.value, password = f.pass.value;
+    if (e.submitter.value === 'up') {
+      const d = await run(db.auth.signUp({email, password, options:{data:{full_name:f.elements.name.value},
+        ...(location.protocol.startsWith('http') && {emailRedirectTo: location.origin + location.pathname})}}));
+      if (!d.session) return say('สมัครแล้ว กรุณายืนยันผ่านลิงก์ในอีเมล');
+    } else await run(db.auth.signInWithPassword({email, password}));
+    await load();
+  });
 }
 
-function esc(s){
- return String(s).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
+async function home() {
+  const books = await run(db.from('books').select().order('created_at', {ascending:false}));
+  $('#app').innerHTML = books.length ? `<div class="grid">${books.map(b => `<button class="book" data-book="${b.id}">
+    <img src="${esc(cover(b.cover_path))}" alt=""><h3>${esc(b.title)}</h3>${esc(b.author)}</button>`).join('')}</div>`
+    : '<p>ยังไม่มีหนังสือ ผู้ดูแลเพิ่มได้ที่เมนู “ผู้ดูแล”</p>';
 }
 
-function nav(){
- document.getElementById("nav").innerHTML=current?
- `<button onclick="books()">📚 รายการหนังสือ</button>
- <button onclick="historyPage()">📜 ประวัติยืมคืน</button>
- ${current.role==="admin"?
- `<button onclick="members()">👥 สมาชิก</button>
- <button onclick="addBook()">✚ เพิ่มหนังสือ</button>
- <button onclick="borrowed()">📖 หนังสือที่ถูกยืม</button>`:""}
- <button onclick="logout()">ออกจากระบบ</button>`:
- `<button onclick="login()">เข้าสู่ระบบ</button>
- <button onclick="register()">สมัครสมาชิก</button>`;
+async function detail(id) {
+  const b = await run(db.from('books').select().eq('id', id).single());
+  const loan = await run(db.from('loans').select().eq('book_id', id).eq('user_id', me.id).is('returned_at', null).maybeSingle());
+  const c = loan && await run(db.from('book_contents').select().eq('book_id', id).single());
+  $('#app').innerHTML = `<img src="${esc(cover(b.cover_path))}" alt="" style="max-width:200px">
+   <h2>${esc(b.title)}</h2><p>ผู้แต่ง: ${esc(b.author)}</p><h3>เรื่องย่อ</h3><p style="white-space:pre-wrap">${esc(b.synopsis)}</p>
+   ${loan ? `<p class="stamp">ยืมเมื่อ ${date(loan.borrowed_at)}</p><p><button data-return="${b.id}">คืนหนังสือ</button></p>
+     <h3>เนื้อหาฉบับเต็ม</h3><div class="text">${esc(c.content)}</div>`
+   : `<button data-borrow="${b.id}">ยืมหนังสือ</button><p>ยืมหนังสือเพื่ออ่านฉบับเต็ม</p>`}`;
 }
 
-function page(html){
- document.getElementById("app").innerHTML=
- `<div class="decoration">❖ ───── ✦ ───── ❖</div>${html}`;
+const table = (head, rows) => `<div class="scroll"><table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>
+  ${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('') || '<tr><td>ยังไม่มีรายการ</td></tr>'}</table></div>`;
+
+// ดึงครบทุกแถว (Supabase จำกัดครั้งละ 1000)
+async function all(name, order) {
+  let out = [], part;
+  do { part = await run(db.from(name).select().order(order, {ascending:false}).order('id').range(out.length, out.length + 999)); out.push(...part); }
+  while (part.length === 1000);
+  return out;
 }
 
-function register(){
- nav();
- page(`<section class="card">
- <h3>🏮 สมัครสมาชิกหอหนังสือ</h3>
- <form id="reg">
- <label>ชื่อ-นามสกุล</label>
- <input name="name" required>
- <label>อีเมล</label>
- <input name="email" type="email" required>
- <label>รหัสผ่าน</label>
- <input name="password" type="password" minlength="6" required>
- <button>สมัครสมาชิก</button>
- </form></section>`);
-
- document.getElementById("reg").onsubmit=e=>{
- e.preventDefault();
- let f=new FormData(e.target);
- let email=f.get("email").toLowerCase();
-
- if(db.users.some(u=>u.email===email))
- return alert("อีเมลนี้มีแล้ว");
-
- db.users.push({
- id:db.nextId++,
- name:f.get("name"),
- email,
- password:f.get("password"),
- role:"member"
- });
-
- save();
- alert("สมัครสมาชิกสำเร็จ");
- login();
- };
+async function history() {
+  const l = await run(db.from('loans').select().eq('user_id', me.id).order('borrowed_at', {ascending:false}));
+  $('#app').innerHTML = '<h2>ประวัติของฉัน</h2>' + table(['หนังสือ','ยืม','คืน'], l.map(x => [
+    esc(x.book_title), date(x.borrowed_at), x.returned_at ? date(x.returned_at) : `<button data-return="${x.book_id}" data-list="1">คืนหนังสือ</button>`]));
 }
 
-function login(){
- nav();
- page(`<section class="card">
- <h3>🏮 เข้าสู่หอหนังสือ</h3>
- <form id="log">
- <label>อีเมล หรือชื่อผู้ดูแลระบบ</label>
- <input name="email" required>
- <label>รหัสผ่าน</label>
- <input name="password" type="password" required>
- <button>เข้าสู่ระบบ</button>
- </form>
- <p>บัญชีผู้ดูแลระบบ: admin / admin123</p>
- </section>`);
-
- document.getElementById("log").onsubmit=e=>{
- e.preventDefault();
- let f=new FormData(e.target);
- let email=f.get("email").toLowerCase();
- let password=f.get("password");
-
- if(email==="admin"&&password==="admin123"){
- current={id:0,name:"ผู้ดูแลระบบ",role:"admin"};
- }else{
- current=db.users.find(u=>u.email===email&&u.password===password);
- }
-
- if(!current)return alert("ข้อมูลเข้าสู่ระบบไม่ถูกต้อง");
-
- nav();
- books();
- };
+async function admin() {
+  const [users, loans, books] = await Promise.all([all('profiles','created_at'), all('loans','borrowed_at'), all('books','created_at')]);
+  const who = Object.fromEntries(users.map(u => [u.id, esc(u.full_name || u.email)]));
+  const rows = list => list.map(x => [who[x.user_id], esc(x.book_title), date(x.borrowed_at), date(x.returned_at)]);
+  const head = ['สมาชิก','หนังสือ','ยืม','คืน'];
+  $('#app').innerHTML = `<h2>เพิ่มหนังสือ</h2><form id="add">
+    <label>ชื่อหนังสือ<input name="t" required></label><label>ผู้แต่ง<input name="a" required></label>
+    <label>รูปภาพ (ไม่เกิน 2 MB)<input name="img" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+    <label>เรื่องย่อ<textarea name="s" rows="3" required></textarea></label>
+    <label>เนื้อหาฉบับเต็ม<textarea name="c" rows="10" required></textarea></label><button>เพิ่มหนังสือ</button></form>
+    <h2>กำลังถูกยืม</h2>${table(head, rows(loans.filter(x => !x.returned_at)))}
+    <h2>ประวัติทั้งหมด</h2>${table(head, rows(loans))}
+    <h2>สมาชิก</h2>${table(['ชื่อ','อีเมล','สิทธิ์','สมัครเมื่อ'], users.map(u => [esc(u.full_name), esc(u.email), u.role, date(u.created_at)]))}
+    <h2>หนังสือทั้งหมด</h2>${table(['ชื่อ',''], books.map(b => [esc(b.title), `<button class="del" data-del="${b.id}" data-img="${esc(b.cover_path)}">ลบหนังสือ</button>`]))}`;
+  $('#add').onsubmit = safe(async e => {
+    e.preventDefault();
+    const f = e.target, file = f.img.files[0], btn = f.querySelector('button');
+    if (file.size > 2e6) return say('รูปใหญ่เกิน 2 MB');
+    btn.disabled = true;
+    try {
+      const path = crypto.randomUUID() + '.' + file.type.split('/')[1];
+      await run(db.storage.from('covers').upload(path, file));
+      const {error} = await db.rpc('add_book', {p_title:f.elements.t.value, p_author:f.a.value, p_synopsis:f.s.value, p_content:f.c.value, p_cover:path});
+      if (error) { await db.storage.from('covers').remove([path]); throw error; }
+      await admin(); say('เพิ่มหนังสือแล้ว');
+    } finally { btn.disabled = false; }
+  });
 }
 
-function logout(){
- current=null;
- nav();
- login();
-}
+document.onclick = safe(async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const d = b.dataset;
+  if (d.go === 'out') { await run(db.auth.signOut()); authView(); }
+  else if (d.go) await ({home, history, admin})[d.go]();
+  else if (d.book) await detail(d.book);
+  else if (d.borrow) { await run(db.rpc('borrow_book', {p_book:d.borrow})); await detail(d.borrow); }
+  else if (d.return) { await run(db.rpc('return_book', {p_book:d.return})); d.list ? await history() : await detail(d.return); }
+  else if (d.del) {
+    if (b.textContent !== 'กดอีกครั้งเพื่อลบ') return b.textContent = 'กดอีกครั้งเพื่อลบ';
+    await run(db.from('books').delete().eq('id', d.del));
+    if (d.img) await db.storage.from('covers').remove([d.img]);
+    await admin();
+  }
+});
 
-function count(id){
- return db.loans.filter(l=>l.bookId===id&&!l.returned).length;
-}
-
-function books(){
- nav();
- page(`<h2>📚 รายการหนังสือทั้งหมด</h2>
- <div class="card" id="list"></div>`);
-
- document.getElementById("list").innerHTML=db.books.map(b=>{
- let available=b.qty-count(b.id);
-
- return `<div class="book">
- <h3>${esc(b.title)}</h3>
- <p>✒️ ผู้แต่ง: ${esc(b.author)}</p>
- <p>📖 จำนวนหนังสือคงเหลือ: ${available}/${b.qty} เล่ม</p>
- <p class="${available?"free":"busy"}">
- ${available?"✓ หนังสือว่าง สามารถยืมได้":"✕ หนังสือถูกยืมหมดแล้ว"}
- </p>
- ${current?.role==="member"?
- `<button ${available<=0?"disabled":""}
- onclick="borrow(${b.id})">ยืมหนังสือ</button>`:""}
- </div>`;
- }).join("")||"ยังไม่มีหนังสือ";
-}
-
-function borrow(id){
- if(!current)return login();
-
- let book=db.books.find(b=>b.id===id);
-
- if(!book||count(id)>=book.qty)
- return alert("หนังสือหมด");
-
- db.loans.push({
- id:db.nextId++,
- bookId:id,
- userId:current.id,
- date:new Date().toLocaleDateString("th-TH"),
- returned:false,
- returnDate:""
- });
-
- save();
- alert("ยืมหนังสือสำเร็จ");
- books();
-}
-
-function historyPage(){
- nav();
-
- let rows=db.loans.filter(l=>
- current.role==="admin"||l.userId===current.id
- );
-
- page(`<h2>📜 ประวัติการยืม-คืน</h2>
- <div class="card table">
- <table>
- <tr>
- <th>หนังสือ</th>
- <th>วันที่ยืม</th>
- <th>วันที่คืน</th>
- <th>สถานะ</th>
- <th>จัดการ</th>
- </tr>
-
- ${rows.map(l=>`<tr>
- <td>${esc(db.books.find(b=>b.id===l.bookId)?.title||"ลบแล้ว")}</td>
- <td>${l.date}</td>
- <td>${l.returnDate||"-"}</td>
- <td>${l.returned?"✓ คืนแล้ว":"กำลังยืม"}</td>
- <td>${!l.returned&&l.userId===current.id?
- `<button onclick="returnBook(${l.id})">คืนหนังสือ</button>`:"-"}</td>
- </tr>`).join("")}
-
- </table></div>`);
-}
-
-function returnBook(id){
- let l=db.loans.find(x=>x.id===id);
-
- if(!l||l.returned)return;
-
- l.returned=true;
- l.returnDate=new Date().toLocaleDateString("th-TH");
-
- save();
- alert("คืนหนังสือสำเร็จ");
- historyPage();
-}
-
-function addBook(){
- if(current.role!=="admin")return;
-
- nav();
-
- page(`<section class="card">
- <h2>✚ เพิ่มหนังสือเข้าหอหนังสือ</h2>
- <form id="add">
- <label>ชื่อหนังสือ</label>
- <input name="title" required>
- <label>ผู้แต่ง</label>
- <input name="author" required>
- <label>จำนวนหนังสือ</label>
- <input name="qty" type="number" min="1" value="1" required>
- <button>บันทึกหนังสือ</button>
- </form></section>`);
-
- document.getElementById("add").onsubmit=e=>{
- e.preventDefault();
- let f=new FormData(e.target);
-
- db.books.push({
- id:db.nextId++,
- title:f.get("title"),
- author:f.get("author"),
- qty:Number(f.get("qty"))
- });
-
- save();
- alert("เพิ่มหนังสือสำเร็จ");
- books();
- };
-}
-
-function members(){
- if(current.role!=="admin")return;
-
- nav();
-
- page(`<h2>👥 ข้อมูลสมาชิก</h2>
- <div class="card table">
- <table>
- <tr><th>ชื่อ</th><th>อีเมล</th></tr>
- ${db.users.map(u=>`
- <tr>
- <td>${esc(u.name)}</td>
- <td>${esc(u.email)}</td>
- </tr>`).join("")}
- </table></div>`);
-}
-
-function borrowed(){
- if(current.role!=="admin")return;
-
- nav();
-
- let rows=db.loans.filter(l=>!l.returned);
-
- page(`<h2>📖 รายการหนังสือที่ถูกยืม</h2>
- <div class="card table">
- <table>
- <tr>
- <th>สมาชิก</th>
- <th>หนังสือ</th>
- <th>วันที่ยืม</th>
- </tr>
-
- ${rows.map(l=>`<tr>
- <td>${esc(db.users.find(u=>u.id===l.userId)?.name||"-")}</td>
- <td>${esc(db.books.find(b=>b.id===l.bookId)?.title||"-")}</td>
- <td>${l.date}</td>
- </tr>`).join("")}
-
- </table></div>`);
-}
-
-nav();
-login();
-</script>
-
-</body>
-</html>
+if (!KEY.startsWith('sb_publishable_')) $('#app').textContent = 'เปิดไฟล์ index.html แล้วใส่ Publishable Key ในบรรทัด const KEY';
+else { db = supabase.createClient(URL_, KEY); load(); }
+</script></body></html>
