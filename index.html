@@ -31,8 +31,10 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const date = d => d ? new Date(d).toLocaleString('th-TH') : '-';
 let db, me, cat = '', timer;
-const CATS = ['ความรู้','บันเทิง','การ์ตูน','ให้กำลังใจ/ข้อคิด'];
+const CATS = ['ความรู้','นิยาย','การ์ตูน','ให้กำลังใจ/ข้อคิด'];
 const opts = sel => CATS.map(c => `<option ${c === sel ? 'selected' : ''}>${c}</option>`).join('');
+const status = b => b.category === 'นิยาย' ? (b.finished ? 'จบแล้ว' : 'ยังไม่จบ') : '';
+const stOpts = f => `<option value="false">ยังไม่จบ</option><option value="true" ${f ? 'selected' : ''}>จบแล้ว</option>`;
 const back = x => x.returned_at || (new Date(x.due_at) <= new Date() ? x.due_at : null);
 const say = t => $('#msg').textContent = t;
 const run = async q => { const {data, error} = await q; if (error) throw error; return data; };
@@ -71,7 +73,7 @@ async function home() {
   const books = await run(db.from('books').select().order('created_at', {ascending:false}));
   const list = books.filter(b => !cat || b.category === cat);
   $('#app').innerHTML = `<p>${['', ...CATS].map(c => `<button data-cat="${c}" aria-pressed="${c === cat}">${c === cat ? '✓ ' : ''}${c || 'ทั้งหมด'}</button>`).join(' ')}</p>` + (list.length ? `<div class="grid">${list.map(b => `<button class="book" data-book="${b.id}">
-    <img src="${esc(cover(b.cover_path))}" alt=""><h3>${esc(b.title)}</h3>${esc(b.author)}</button>`).join('')}</div>`
+    <img src="${esc(cover(b.cover_path))}" alt=""><h3>${esc(b.title)}</h3>${esc(b.author)}<br><small>${status(b)}</small></button>`).join('')}</div>`
     : '<p>ยังไม่มีหนังสือในหมวดนี้</p>');
 }
 
@@ -80,7 +82,7 @@ async function detail(id) {
   const loan = await run(db.from('loans').select().eq('book_id', id).eq('user_id', me.id).is('returned_at', null).gt('due_at', new Date().toISOString()).maybeSingle());
   const c = loan && await run(db.from('book_contents').select().eq('book_id', id).maybeSingle());
   $('#app').innerHTML = `<img src="${esc(cover(b.cover_path))}" alt="" style="max-width:200px">
-   <h2>${esc(b.title)}</h2><p>ผู้แต่ง: ${esc(b.author)}<br>หมวดหมู่: ${esc(b.category)}</p><h3>เรื่องย่อ</h3><p style="white-space:pre-wrap">${esc(b.synopsis)}</p>
+   <h2>${esc(b.title)}</h2><p>ผู้แต่ง: ${esc(b.author)}<br>หมวดหมู่: ${esc(b.category)}${status(b) && '<br>สถานะ: ' + status(b)}</p><h3>เรื่องย่อ</h3><p style="white-space:pre-wrap">${esc(b.synopsis)}</p>
    ${loan ? `<p class="stamp">คืนอัตโนมัติ ${date(loan.due_at)}</p><p><button data-return="${b.id}">คืนหนังสือ</button></p>
      <h3>เนื้อหาฉบับเต็ม</h3><div class="text">${esc(c?.content)}</div>`
    : `<button data-borrow="${b.id}">ยืมหนังสือ 3 วัน</button><p>ยืมหนังสือเพื่ออ่านฉบับเต็ม</p>`}`;
@@ -112,13 +114,15 @@ async function admin() {
   $('#app').innerHTML = `<h2>เพิ่มหนังสือ</h2><form id="add">
     <label>ชื่อหนังสือ<input name="t" required></label><label>ผู้แต่ง<input name="a" required></label>
     <label>หมวดหมู่<br><select name="cat">${opts()}</select></label><br>
+    <label>สถานะ (เฉพาะนิยาย)<br><select name="fin">${stOpts()}</select></label><br>
     <label>รูปภาพ (ไม่เกิน 2 MB)<input name="img" type="file" accept="image/jpeg,image/png,image/webp" required></label>
     <label>เรื่องย่อ<textarea name="s" rows="3" required></textarea></label>
     <label>เนื้อหาฉบับเต็ม<textarea name="c" rows="10" required></textarea></label><button>เพิ่มหนังสือ</button></form>
     <h2>กำลังถูกยืม</h2>${table(head, rows(loans.filter(x => !back(x))))}
     <h2>ประวัติทั้งหมด</h2>${table(head, rows(loans))}
     <h2>สมาชิก</h2>${table(['ชื่อ','อีเมล','สิทธิ์','สมัครเมื่อ'], users.map(u => [esc(u.full_name), esc(u.email), u.role, date(u.created_at)]))}
-    <h2>หนังสือทั้งหมด</h2>${table(['ชื่อ','หมวดหมู่',''], books.map(b => [esc(b.title), `<select aria-label="หมวดหมู่" data-setcat="${b.id}">${opts(b.category)}</select>`, `<button class="del" data-del="${b.id}" data-img="${esc(b.cover_path)}">ลบหนังสือ</button>`]))}`;
+    <h2>หนังสือทั้งหมด</h2>${table(['ชื่อ','หมวดหมู่','สถานะ (นิยาย)',''], books.map(b => [esc(b.title), `<select aria-label="หมวดหมู่" data-setcat="${b.id}">${opts(b.category)}</select>`,
+      b.category === 'นิยาย' ? `<select aria-label="สถานะ" data-setfin="${b.id}">${stOpts(b.finished)}</select>` : '-', `<button class="del" data-del="${b.id}" data-img="${esc(b.cover_path)}">ลบหนังสือ</button>`]))}`;
   $('#add').onsubmit = safe(async e => {
     e.preventDefault();
     const f = e.target, file = f.img.files[0], btn = f.querySelector('button');
@@ -127,7 +131,7 @@ async function admin() {
     try {
       const path = crypto.randomUUID() + '.' + file.type.split('/')[1];
       await run(db.storage.from('covers').upload(path, file));
-      const {error} = await db.rpc('add_book', {p_title:f.elements.t.value, p_author:f.a.value, p_synopsis:f.s.value, p_content:f.c.value, p_cover:path, p_category:f.elements.cat.value});
+      const {error} = await db.rpc('add_book', {p_title:f.elements.t.value, p_author:f.a.value, p_synopsis:f.s.value, p_content:f.c.value, p_cover:path, p_category:f.elements.cat.value, p_finished:f.elements.fin.value === 'true'});
       if (error) { await db.storage.from('covers').remove([path]); throw error; }
       await admin(); say('เพิ่มหนังสือแล้ว');
     } finally { btn.disabled = false; }
@@ -153,9 +157,11 @@ document.onclick = safe(async e => {
 });
 
 document.onchange = safe(async e => {
+  const fin = e.target.dataset.setfin;
+  if (fin) { await run(db.rpc('set_finished', {p_book:fin, p_finished:e.target.value === 'true'})); return say('บันทึกสถานะแล้ว'); }
   const id = e.target.dataset.setcat; if (!id) return;
   await run(db.rpc('set_category', {p_book:id, p_category:e.target.value}));
-  say('บันทึกหมวดหมู่แล้ว');
+  await admin(); say('บันทึกหมวดหมู่แล้ว');
 });
 
 if (!KEY.startsWith('sb_publishable_')) $('#app').textContent = 'เปิดไฟล์ index.html แล้วใส่ Publishable Key ในบรรทัด const KEY';
