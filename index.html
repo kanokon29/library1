@@ -3,26 +3,31 @@
 <title>ห้องสมุดออนไลน์</title>
 <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600&family=Trirong:wght@600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#eef1ee;--card:#fff;--ink:#17283a;--green:#1f5c4a;--red:#b3342d;--line:#c5cec8}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121b22;--card:#1b2731;--ink:#e6ece8;--green:#6fc2a6;--red:#f08078;--line:#394a54}}
+:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#102a4c;--blue:#0b4ea2;--green:#15803d;--red:#c62828;--line:#c7d9f0}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Sarabun,sans-serif}
-header,main{max-width:900px;margin:auto;padding:16px}header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:4px double var(--green)}
+header,main{max-width:900px;margin:auto;padding:16px}header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:4px double var(--blue)}
 h1,h2,h3{font-family:Trirong,serif;line-height:1.4}h1{margin:0 auto 0 0;font-size:1.5rem}
 button,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:6px 12px}
-button{cursor:pointer;border-color:var(--green);color:var(--green);font-weight:600}.del{color:var(--red);border-color:var(--red)}
+button{cursor:pointer;border-color:var(--blue);color:var(--blue);font-weight:600}.del{color:var(--red);border-color:var(--red)}
 select{font:inherit;color:inherit;background:var(--card);padding:6px}
 input,textarea{width:100%;display:block;margin:4px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px}
 .book{cursor:pointer;text-align:left;padding:0;border:0;background:none;color:inherit}
-img{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--line);border-left:6px solid var(--green)}
+img{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--line);border-left:6px solid var(--blue)}
 .stamp{color:var(--red);border:2px solid;padding:0 8px;display:inline-block;transform:rotate(-3deg)}
 .text{white-space:pre-wrap;background:var(--card);padding:20px;max-width:70ch}
 .scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
 .comic{max-width:700px;margin:auto}.comic img{display:block;aspect-ratio:auto;height:auto;border:0}
 #msg{color:var(--red)}
+header{background:#eef5ff;border-bottom-style:solid}header img{width:56px;height:56px;border-radius:50%;border:0;aspect-ratio:1}
+h1,h2,h3{color:var(--blue)}button{background:#fff}nav button:hover{background:var(--blue);color:#fff}th{background:#eef5ff}
+.book{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}.book img{display:block;width:100%;height:auto;aspect-ratio:2/3;flex:none}
+#busy{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;background:#ffffffc0;color:var(--blue);cursor:wait}#busy[hidden]{display:none}
+#busy i{width:48px;height:48px;border:5px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
 </style></head><body>
-<header><h1>ห้องสมุดออนไลน์</h1><nav id="nav"></nav></header>
+<header><img src="data:image/png;base64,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" alt="ตราวิทยาลัยเทคนิคสมุทรปราการ"><h1>ห้องสมุดออนไลน์</h1><nav id="nav"></nav></header>
 <main><p id="msg" role="status"></p><div id="app">กำลังโหลด…</div></main>
+<div id="busy" hidden role="status"><i></i><p>กำลังดำเนินการ…</p></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const URL_ = "https://dehbbcamnosmarzeqoqj.supabase.co";
@@ -34,7 +39,8 @@ const date = d => d ? new Date(d).toLocaleString('th-TH') : '-';
 let db, me, cat = '', stat = '', sort = 'new', timer;
 const CATS = ['ความรู้','นิยาย','การ์ตูน','ให้กำลังใจ/ข้อคิด'];
 const opts = sel => CATS.map(c => `<option ${c === sel ? 'selected' : ''}>${c}</option>`).join('');
-const status = b => b.category === 'นิยาย' ? (b.finished ? '<b style="color:var(--green)">● จบแล้ว</b>' : '<b style="color:var(--red)">● ยังไม่จบ</b>') : '';
+const has = c => c === 'นิยาย' || c === 'การ์ตูน';
+const status = b => has(b.category) ? (b.finished ? '<b style="color:var(--green)">● จบแล้ว</b>' : '<b style="color:var(--red)">● ยังไม่จบ</b>') : '';
 const edited = b => new Date(b.updated_at || b.created_at);
 const SORTS = {new:['แก้ไขล่าสุด', (a,b) => edited(b) - edited(a)], old:['แก้ไขเก่าสุด', (a,b) => edited(a) - edited(b)], az:['ตามตัวอักษร', (a,b) => a.title.localeCompare(b.title, 'th')]};
 const pick = (key, sel, items) => `<select data-view="${key}">${items.map(([v,t]) => `<option value="${v}" ${v === sel ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
@@ -42,7 +48,12 @@ const stOpts = f => `<option value="false">ยังไม่จบ</option><opt
 const back = x => x.returned_at || (new Date(x.due_at) <= new Date() ? x.due_at : null);
 const say = t => $('#msg').textContent = t;
 const run = async q => { const {data, error} = await q; if (error) throw error; return data; };
-const safe = fn => async (...a) => { say(''); try { await fn(...a); } catch (e) { say('ทำรายการไม่สำเร็จ: ' + e.message); } };
+let jobs = 0;
+const busy = n => { jobs += n; $('#busy').hidden = !jobs; document.querySelector('header').inert = document.querySelector('main').inert = !!jobs; };
+const safe = fn => async (...a) => {
+  const lock = me?.role === 'admin'; if (lock) busy(1);
+  say(''); try { await fn(...a); } catch (e) { say('ทำรายการไม่สำเร็จ: ' + e.message); } finally { if (lock) busy(-1); }
+};
 const cover = p => p ? db.storage.from('covers').getPublicUrl(p).data.publicUrl : '';
 
 let pg;
@@ -84,8 +95,10 @@ const load = safe(async () => {
   const {data:{session}} = await db.auth.getSession();
   if (!session) return authView();
   me = await run(db.from('profiles').select().eq('id', session.user.id).single());
-  $('#nav').innerHTML = `<button data-go="home">หนังสือ</button> <button data-go="history">ประวัติของฉัน</button>
-    ${me.role === 'admin' ? '<button data-go="admin">ผู้ดูแล</button>' : ''} <button data-go="out">ออกจากระบบ</button>`;
+  const items = me.role === 'admin'
+    ? [['home','หนังสือทั้งหมด'],['records','ประวัติยืมคืนสมาชิก'],['admin','แก้ไขหนังสือ'],['profile','โปรไฟล์ผู้ดูแล'],['out','ออกจากระบบ']]
+    : [['home','หนังสือ'],['history','ประวัติของฉัน'],['out','ออกจากระบบ']];
+  $('#nav').innerHTML = items.map(([k,t]) => `<button data-go="${k}">${t}</button>`).join(' ');
   await home();
 });
 
@@ -111,26 +124,27 @@ function authView() {
 async function home() {
   const books = await run(db.from('books').select().order('created_at', {ascending:false}));
   const list = books.filter(b => (!cat || b.category === cat) &&
-    (!stat || (b.category === 'นิยาย' && String(b.finished) === stat))).sort(SORTS[sort][1]);
+    (!stat || (has(b.category) && String(b.finished) === stat))).sort(SORTS[sort][1]);
   const mine = new Set((await run(db.from('loans').select('book_id').eq('user_id', me.id))).map(x => x.book_id));
   const seen = Object.fromEntries((await run(db.from('book_seen').select().eq('user_id', me.id))).map(x => [x.book_id, x.seen_at]));
   const news = books.filter(b => b.chapter_at && mine.has(b.id) && !(new Date(seen[b.id]) >= new Date(b.chapter_at)));
   $('#app').innerHTML = news.map(b => `<p role="alert">🔔 “${esc(b.title)}” มีการต่อบทแล้ว <button data-book="${b.id}">เปิดดู</button></p>`).join('') + `<p>${['', ...CATS].map(c => `<button data-cat="${c}" aria-pressed="${c === cat}">${c === cat ? '✓ ' : ''}${c || 'ทั้งหมด'}</button>`).join(' ')}</p>
-    <p style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:16px">${cat === 'นิยาย' ? `<label>สถานะนิยาย ${pick('stat', stat, [['','ทั้งหมด'],['true','จบแล้ว'],['false','ยังไม่จบ']])}</label>` : ''}
+    <p style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:16px">${has(cat) ? `<label>สถานะเรื่อง ${pick('stat', stat, [['','ทั้งหมด'],['true','จบแล้ว'],['false','ยังไม่จบ']])}</label>` : ''}
     <label>เรียงตาม ${pick('sort', sort, Object.entries(SORTS).map(([k,v]) => [k, v[0]]))}</label></p>` + (list.length ? `<div class="grid">${list.map(b => `<button class="book" data-book="${b.id}">
-    <img src="${esc(cover(b.cover_path))}" alt=""><h3>${esc(b.title)}</h3>${esc(b.author)}${cat === 'นิยาย' ? `<br><small>${status(b)}</small>` : ''}</button>`).join('')}</div>`
+    <img src="${esc(cover(b.cover_path))}" alt=""><h3>${esc(b.title)}</h3>${esc(b.author)}<br><small>${status(b)}</small></button>`).join('')}</div>`
     : '<p>ไม่พบหนังสือตามตัวกรองนี้</p>');
 }
 
 async function detail(id) {
   const b = await run(db.from('books').select().eq('id', id).single());
   const loan = await run(db.from('loans').select().eq('book_id', id).eq('user_id', me.id).is('returned_at', null).gt('due_at', new Date().toISOString()).maybeSingle());
-  const c = loan && await run(db.from('book_contents').select().eq('book_id', id).maybeSingle());
+  const staff = me.role === 'admin';
+  const c = (loan || staff) && await run(db.from('book_contents').select().eq('book_id', id).maybeSingle());
   const urls = b.category === 'การ์ตูน' && c ? await sign(c.pages) : [];
   if (b.chapter_at) await run(db.rpc('mark_seen', {p_book:id}));
   $('#app').innerHTML = `<img src="${esc(cover(b.cover_path))}" alt="" style="max-width:200px">
    <h2>${esc(b.title)}</h2><p>ผู้แต่ง: ${esc(b.author)}<br>หมวดหมู่: ${esc(b.category)}${status(b) && '<br>สถานะ: ' + status(b)}</p><h3>เรื่องย่อ</h3><p style="white-space:pre-wrap">${esc(b.synopsis)}</p>
-   ${loan ? `<p class="stamp">คืนอัตโนมัติ ${date(loan.due_at)}</p><p><button data-return="${b.id}">คืนหนังสือ</button></p>
+   ${loan || staff ? `${loan ? `<p class="stamp">คืนอัตโนมัติ ${date(loan.due_at)}</p><p><button data-return="${b.id}">คืนหนังสือ</button></p>` : ''}
      <h3>เนื้อหาฉบับเต็ม</h3>${c?.content ? `<div class="text">${esc(c.content)}</div>` : ''}
      <div class="comic">${urls.map((u,i) => `<img src="${esc(u.signedUrl)}" alt="หน้า ${i+1}">`).join('')}</div>`
    : `<button data-borrow="${b.id}">ยืมหนังสือ 3 วัน</button><p>ยืมหนังสือเพื่ออ่านฉบับเต็ม</p>`}`;
@@ -155,25 +169,19 @@ async function history() {
 }
 
 async function admin() {
-  const [users, loans, books] = await Promise.all([all('profiles','created_at'), all('loans','borrowed_at'), all('books','created_at')]);
-  const who = Object.fromEntries(users.map(u => [u.id, esc(u.full_name || u.email)]));
-  const rows = list => list.map(x => [who[x.user_id], esc(x.book_title), date(x.borrowed_at), date(x.due_at), date(back(x))]);
-  const head = ['สมาชิก','หนังสือ','ยืม','ครบกำหนด','คืน'];
+  const books = await all('books','created_at');
   $('#app').innerHTML = `<h2>เพิ่มหนังสือ</h2><form id="add">
     <label>ชื่อหนังสือ<input name="t" required></label><label>ผู้แต่ง<input name="a" required></label>
     <label>หมวดหมู่<br><select name="cat">${opts()}</select></label><br>
-    <label class="fin" hidden>สถานะนิยาย<br><select name="fin">${stOpts()}</select><br></label>
+    <label class="fin" hidden>สถานะเรื่อง<br><select name="fin">${stOpts()}</select><br></label>
     <label>รูปภาพ (ไม่เกิน 2 MB)<input name="img" type="file" accept="image/jpeg,image/png,image/webp" required></label>
     <label>เรื่องย่อ<textarea name="s" rows="3" required></textarea></label>
     <label class="txt">เนื้อหาฉบับเต็ม<textarea name="c" rows="10" required></textarea></label>
     <label class="pic" hidden>ภาพการ์ตูนตามลำดับ (เลือกได้หลายภาพ)<input name="pages" type="file" multiple accept="${ACCEPT}"></label>
     <div id="peek"></div>
     <button>เพิ่มหนังสือ</button></form>
-    <h2>กำลังถูกยืม</h2>${table(head, rows(loans.filter(x => !back(x))))}
-    <h2>ประวัติทั้งหมด</h2>${table(head, rows(loans))}
-    <h2>สมาชิก</h2>${table(['ชื่อ','อีเมล','สิทธิ์','สมัครเมื่อ'], users.map(u => [esc(u.full_name), esc(u.email), u.role, date(u.created_at)]))}
-    <h2>หนังสือทั้งหมด</h2>${table(['ชื่อ','หมวดหมู่','สถานะ (นิยาย)',''], books.map(b => [esc(b.title), `<select aria-label="หมวดหมู่" data-setcat="${b.id}">${opts(b.category)}</select>`,
-      b.category === 'นิยาย' ? `<select aria-label="สถานะ" data-setfin="${b.id}">${stOpts(b.finished)}</select>` : '-', `<button data-edit="${b.id}">แก้ไข</button> ${b.category === 'การ์ตูน' ? `<button data-peek="${b.id}">ดูมุมมองผู้อ่าน</button> <button data-pages="${b.id}">จัดการหน้าภาพ</button>` : ''} ${b.category === 'นิยาย' && !b.finished ? `<button data-chap="${b.id}">เพิ่มเนื้อหาใหม่</button>` : ''} <button class="del" data-del="${b.id}" data-img="${esc(b.cover_path)}">ลบหนังสือ</button>`]))}`;
+    <h2>หนังสือทั้งหมด</h2>${table(['ชื่อ','หมวดหมู่','สถานะเรื่อง',''], books.map(b => [esc(b.title), `<select aria-label="หมวดหมู่" data-setcat="${b.id}">${opts(b.category)}</select>`,
+      has(b.category) ? `<select aria-label="สถานะ" data-setfin="${b.id}">${stOpts(b.finished)}</select>` : '-', `<button data-edit="${b.id}">แก้ไข</button> ${b.category === 'การ์ตูน' ? `<button data-peek="${b.id}">ดูมุมมองผู้อ่าน</button> <button data-pages="${b.id}">จัดการหน้าภาพ</button>` : ''} ${has(b.category) && !b.finished ? `<button data-${b.category === 'นิยาย' ? 'chap' : 'ep'}="${b.id}">เพิ่มเนื้อหาใหม่</button>` : ''} <button class="del" data-del="${b.id}" data-img="${esc(b.cover_path)}">ลบหนังสือ</button>`]))}`;
   $('#add').onsubmit = safe(async e => {
     e.preventDefault();
     const f = e.target, file = f.img.files[0], btn = f.querySelector('button');
@@ -188,7 +196,7 @@ async function admin() {
         if (f.elements.cat.value === 'การ์ตูน') {
           if (!f.pages.files.length) throw new Error('กรุณาเลือกภาพการ์ตูน');
           pages = await uploadPages(f.pages.files);
-          await run(db.rpc('add_comic', {...base, p_pages:pages}));
+          await run(db.rpc('add_comic', {...base, p_pages:pages, p_finished:f.elements.fin.value === 'true'}));
         } else await run(db.rpc('add_book', {...base, p_content:f.c.value, p_category:f.elements.cat.value, p_finished:f.elements.fin.value === 'true'}));
       } catch (error) {
         await db.storage.from('covers').remove([path]);
@@ -197,6 +205,42 @@ async function admin() {
       }
       await admin(); say('เพิ่มหนังสือแล้ว');
     } finally { btn.disabled = false; }
+  });
+}
+
+async function records() {
+  let users = [], part;
+  do { part = await run(db.rpc('list_members').range(users.length, users.length + 999)); users.push(...part); } while (part.length === 1000);
+  const loans = await all('loans','borrowed_at');
+  const who = Object.fromEntries(users.map(u => [u.id, esc(u.full_name || u.email)]));
+  const members = users.filter(u => u.role === 'member');
+  $('#app').innerHTML = `<h2>ประวัติยืมคืน</h2>${table(['สมาชิก','หนังสือ','ยืม','ครบกำหนด','คืน',''], loans.map(x => [who[x.user_id] || '-', esc(x.book_title), date(x.borrowed_at), date(x.due_at), back(x) ? date(back(x)) : 'กำลังยืม', `<button class="del" data-delloan="${x.id}">ลบ</button>`]))}
+    <h2>สมาชิก (${members.length} คน)</h2>${table(['ชื่อ','อีเมล','สมัครเมื่อ',''], members.map(u => [esc(u.full_name), esc(u.email), date(u.created_at), `<button class="del" data-deluser="${u.id}">ลบสมาชิก</button>`]))}`;
+}
+
+async function profile() {
+  $('#app').innerHTML = `<h2>โปรไฟล์ผู้ดูแล</h2><p>อีเมล: ${esc(me.email)}</p><form id="prof" style="max-width:360px">
+    <label>ชื่อ<input name="n" value="${esc(me.full_name)}" required></label>
+    <label>รหัสผ่านใหม่ (เว้นว่างได้)<input name="pw" type="password" minlength="6" autocomplete="new-password"></label><button>บันทึก</button></form>`;
+  $('#prof').onsubmit = safe(async e => {
+    e.preventDefault();
+    const name = e.target.elements.n.value, password = e.target.elements.pw.value;
+    await run(db.rpc('set_my_name', {p_name:name})); me.full_name = name;
+    if (password) await run(db.auth.updateUser({password}));
+    await profile(); say('บันทึกแล้ว');
+  });
+}
+
+async function episodeView(id) {
+  const b = await run(db.from('books').select().eq('id', id).single());
+  $('#app').innerHTML = `<p><button data-go="admin">กลับ</button></p><h2>เพิ่มตอนใหม่: ${esc(b.title)}</h2>
+    <form id="eps"><label>ภาพตอนใหม่ (เรียงตามชื่อไฟล์)<input name="f" type="file" multiple accept="${ACCEPT}" required></label><button>เผยแพร่ตอนใหม่</button></form>`;
+  $('#eps').onsubmit = safe(async e => {
+    e.preventDefault();
+    const pages = await uploadPages(e.target.elements.f.files);
+    const {error} = await db.rpc('add_episode', {p_book:id, p_pages:pages});
+    if (error) { await db.storage.from('comics').remove(pages); throw error; }
+    await admin(); say('เพิ่มตอนใหม่แล้ว');
   });
 }
 
@@ -210,7 +254,7 @@ async function editView(id, chapter) {
     <label>ชื่อหนังสือ<input name="t" value="${esc(b.title)}" required></label>
     <label>ผู้แต่ง<input name="a" value="${esc(b.author)}" required></label>
     <label>หมวดหมู่<br><select name="cat">${opts(b.category)}</select></label><br>
-    <label class="fin" ${b.category === 'นิยาย' ? '' : 'hidden'}>สถานะนิยาย<br><select name="fin">${stOpts(b.finished)}</select><br></label>
+    <label class="fin" ${has(b.category) ? '' : 'hidden'}>สถานะเรื่อง<br><select name="fin">${stOpts(b.finished)}</select><br></label>
     <label>เปลี่ยนรูปภาพ (ไม่เลือก = ใช้รูปเดิม)<input name="img" type="file" accept="image/jpeg,image/png,image/webp"></label>
     <label>เรื่องย่อ<textarea name="s" rows="3" required>\n${esc(b.synopsis)}</textarea></label>
     <label class="txt" ${b.category === 'การ์ตูน' ? 'hidden' : ''}>เนื้อหาฉบับเต็ม<textarea name="c" rows="14" ${b.category === 'การ์ตูน' ? '' : 'required'}>\n${esc(c.content)}</textarea></label>
@@ -240,17 +284,23 @@ async function editView(id, chapter) {
   });
 }
 
-document.onclick = safe(async e => {
+const onClick = safe(async e => {
   const b = e.target.closest('button'); if (!b) return;
   const d = b.dataset;
   clearTimeout(timer);
-  if (d.cat !== undefined) { cat = d.cat; if (cat !== 'นิยาย') stat = ''; return home(); }
+  if (d.cat !== undefined) { cat = d.cat; if (!has(cat)) stat = ''; return home(); }
   if (d.go === 'out') { await run(db.auth.signOut()); authView(); }
-  else if (d.go) await ({home, history, admin})[d.go]();
+  else if (d.go) await ({home, history, admin, records, profile})[d.go]();
   else if (d.book) await detail(d.book);
   else if (d.edit) await editView(d.edit);
   else if (d.pages) await pagesView(d.pages);
   else if (d.peek) await peekView(d.peek);
+  else if (d.ep) await episodeView(d.ep);
+  else if (d.delloan || d.deluser) {
+    if (b.textContent !== 'กดอีกครั้งเพื่อลบ') return b.textContent = 'กดอีกครั้งเพื่อลบ';
+    await run(d.delloan ? db.rpc('delete_loan', {p_id:d.delloan}) : db.rpc('delete_member', {p_user:d.deluser}));
+    await records();
+  }
   else if (d.up) {
     const list = [...pg.pages], i = +d.up;
     [list[i-1], list[i]] = [list[i], list[i-1]];
@@ -277,7 +327,7 @@ document.onclick = safe(async e => {
 document.onchange = safe(async e => {
   if (e.target.name === 'cat') {
     const f = e.target.form, comic = e.target.value === 'การ์ตูน', pic = f.querySelector('.pic');
-    f.querySelector('.fin').hidden = e.target.value !== 'นิยาย';
+    f.querySelector('.fin').hidden = !has(e.target.value);
     f.querySelector('.txt').hidden = comic; f.elements.c.required = !comic;
     if (pic) { pic.hidden = !comic; f.querySelector('#peek').hidden = !comic; }
     return;
@@ -300,6 +350,8 @@ document.onchange = safe(async e => {
   await run(db.rpc('set_category', {p_book:id, p_category:e.target.value}));
   await admin(); say('บันทึกหมวดหมู่แล้ว');
 });
+
+document.onclick = e => { const b = e.target.closest('button'); if (b && Object.keys(b.dataset).length) onClick(e); };
 
 if (!KEY.startsWith('sb_publishable_')) $('#app').textContent = 'เปิดไฟล์ index.html แล้วใส่ Publishable Key ในบรรทัด const KEY';
 else { db = supabase.createClient(URL_, KEY); load(); }
