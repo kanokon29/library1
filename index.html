@@ -102,22 +102,39 @@ const load = safe(async () => {
   await home();
 });
 
-function authView() {
+async function studentEmail(name) {
+  const key = name.normalize('NFC').replace(/[\s\u200b]+/g, '').toLowerCase();
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
+  return 's-' + [...new Uint8Array(hash)].slice(0,16).map(x => x.toString(16).padStart(2,'0')).join('') + '@student.local';
+}
+const field = (label, name, type = 'text', extra = '') => `<label>${label}<input name="${name}" type="${type}" required ${extra}></label>`;
+function authForm(title, body, button, work) {
   $('#nav').innerHTML = '';
-  $('#app').innerHTML = `<h2>เข้าสู่ระบบ</h2><form id="auth" style="max-width:360px">
-  <label>ชื่อ (ใช้ตอนสมัคร)<input name="name"></label>
-  <label>อีเมล<input name="email" type="email" required></label>
-  <label>รหัสผ่าน<input name="pass" type="password" minlength="6" required></label>
-  <button value="in">เข้าสู่ระบบ</button> <button value="up">สมัครสมาชิก</button></form>`;
+  $('#app').innerHTML = `<p>${[['student','นักศึกษาในวิทยาลัย'],['email','เข้าด้วยอีเมล'],['register','บุคคลภายนอกสมัครสมาชิก']]
+    .map(([k,t]) => `<button data-mode="${k}">${t}</button>`).join(' ')}</p><h2>${title}</h2><form id="auth" style="max-width:360px">${body}<button>${button}</button></form>`;
   $('#auth').onsubmit = safe(async e => {
     e.preventDefault();
-    const f = e.target, email = f.email.value, password = f.pass.value;
-    if (e.submitter.value === 'up') {
-      const d = await run(db.auth.signUp({email, password, options:{data:{full_name:f.elements.name.value},
-        ...(location.protocol.startsWith('http') && {emailRedirectTo: location.origin + location.pathname})}}));
-      if (!d.session) return say('สมัครแล้ว กรุณายืนยันผ่านลิงก์ในอีเมล');
-    } else await run(db.auth.signInWithPassword({email, password}));
-    await load();
+    const btn = e.target.querySelector('button'); btn.disabled = true;
+    try { await work(e.target.elements); } finally { btn.disabled = false; }
+  });
+}
+function authView(mode = 'student') {
+  if (mode === 'student') authForm('นักศึกษาเข้าสู่ระบบ', field('ชื่อ-นามสกุล (ไม่ใส่คำนำหน้า)','n') + field('รหัสผ่าน (เลขประจำตัว)','pw','password'), 'เข้าสู่ระบบ', async f => {
+    await run(db.auth.signInWithPassword({email: await studentEmail(f.n.value), password:f.pw.value})); await load();
+  });
+  else if (mode === 'email') authForm('เข้าสู่ระบบด้วยอีเมล', field('อีเมล','em','email') + field('รหัสผ่าน','pw','password'), 'เข้าสู่ระบบ', async f => {
+    await run(db.auth.signInWithPassword({email:f.em.value, password:f.pw.value})); await load();
+  });
+  else authForm('1. กรอกอีเมล', field('อีเมล','em','email'), 'ส่งรหัสยืนยัน', async f => {
+    const email = f.em.value;
+    await run(db.auth.signInWithOtp({email}));
+    authForm('2. ยืนยันอีเมล', field('รหัสยืนยันจากอีเมล','otp','text','inputmode="numeric" autocomplete="one-time-code"'), 'ยืนยัน', async g => {
+      await run(db.auth.verifyOtp({email, token:g.otp.value.trim(), type:'email'}));
+      authForm('3. ตั้งรหัสผ่าน', field('ชื่อ-นามสกุล','n') + field('รหัสผ่าน (อย่างน้อย 6 ตัว)','pw','password','minlength="6"'), 'บันทึกและเข้าใช้งาน', async h => {
+        await run(db.auth.updateUser({password:h.pw.value}));
+        await run(db.rpc('set_my_name', {p_name:h.n.value})); await load();
+      });
+    });
   });
 }
 
@@ -214,8 +231,21 @@ async function records() {
   const loans = await all('loans','borrowed_at');
   const who = Object.fromEntries(users.map(u => [u.id, esc(u.full_name || u.email)]));
   const members = users.filter(u => u.role === 'member');
-  $('#app').innerHTML = `<h2>ประวัติยืมคืน</h2>${table(['สมาชิก','หนังสือ','ยืม','ครบกำหนด','คืน',''], loans.map(x => [who[x.user_id] || '-', esc(x.book_title), date(x.borrowed_at), date(x.due_at), back(x) ? date(back(x)) : 'กำลังยืม', `<button class="del" data-delloan="${x.id}">ลบ</button>`]))}
-    <h2>สมาชิก (${members.length} คน)</h2>${table(['ชื่อ','อีเมล','สมัครเมื่อ',''], members.map(u => [esc(u.full_name), esc(u.email), date(u.created_at), `<button class="del" data-deluser="${u.id}">ลบสมาชิก</button>`]))}`;
+  $('#app').innerHTML = `<h2>เพิ่มบัญชีนักศึกษา</h2><form id="imp"><label>หนึ่งคนต่อบรรทัด: ชื่อ นามสกุล เลขประจำตัว (คัดลอกจาก Excel ได้)<textarea name="list" rows="5" required></textarea></label><button>เพิ่มนักศึกษา</button></form>
+    <h2>ประวัติยืมคืน</h2>${table(['สมาชิก','หนังสือ','ยืม','ครบกำหนด','คืน',''], loans.map(x => [who[x.user_id] || '-', esc(x.book_title), date(x.borrowed_at), date(x.due_at), back(x) ? date(back(x)) : 'กำลังยืม', `<button class="del" data-delloan="${x.id}">ลบ</button>`]))}
+    <h2>สมาชิก (${members.length} คน)</h2>${table(['ชื่อ','อีเมล','สมัครเมื่อ',''], members.map(u => [esc(u.full_name), u.email.endsWith('@student.local') ? 'นักศึกษา' : esc(u.email), date(u.created_at), `<button class="del" data-deluser="${u.id}">ลบสมาชิก</button>`]))}`;
+  $('#imp').onsubmit = safe(async e => {
+    e.preventDefault();
+    let added = 0; const bad = [];
+    for (const line of e.target.elements.list.value.split('\n').filter(x => x.trim())) {
+      const m = line.trim().match(/^(.+?)[\s,]+(\d{6,})$/);
+      if (!m) { bad.push(line + ' (รูปแบบผิด)'); continue; }
+      const name = m[1].replace(/[\s,]+/g, ' ');
+      const {data, error} = await db.rpc('import_student', {p_email: await studentEmail(name), p_name:name, p_code:m[2]});
+      if (data) added++; else bad.push(name + (error ? ` (${error.message})` : ' (ชื่อนี้มีบัญชีแล้ว)'));
+    }
+    await records(); say(`เพิ่มแล้ว ${added} คน` + (bad.length ? ' | ไม่ได้เพิ่ม: ' + bad.join(', ') : ''));
+  });
 }
 
 async function profile() {
@@ -290,6 +320,7 @@ const onClick = safe(async e => {
   clearTimeout(timer);
   if (d.cat !== undefined) { cat = d.cat; if (!has(cat)) stat = ''; return home(); }
   if (d.go === 'out') { await run(db.auth.signOut()); authView(); }
+  else if (d.mode) authView(d.mode);
   else if (d.go) await ({home, history, admin, records, profile})[d.go]();
   else if (d.book) await detail(d.book);
   else if (d.edit) await editView(d.edit);
