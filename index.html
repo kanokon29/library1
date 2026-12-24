@@ -102,8 +102,16 @@ const load = safe(async () => {
   await home();
 });
 
+const noTitle = n => n.trim().replace(/^(นางสาว|น\.\s?ส\.|(นาย|นาง)(?=\s))\s*/, '');
+function parseStudent(line) {
+  const t = line.replace(/รายชื่อนักเรียน\s*$/, '').trim();
+  let m = t.match(/(?:^|[\s,])(\d{8,})[\s,]+(\D+)$/);
+  if (m) return {code:m[1], name:noTitle(m[2]).replace(/[\s,]+/g, ' ')};
+  m = t.match(/^(\D+?)[\s,]+(\d{8,})$/);
+  return m && {code:m[2], name:noTitle(m[1]).replace(/[\s,]+/g, ' ')};
+}
 async function studentEmail(name) {
-  const key = name.normalize('NFC').replace(/[\s\u200b]+/g, '').toLowerCase();
+  const key = noTitle(name.normalize('NFC')).replace(/[\s\u200b]+/g, '').toLowerCase();
   const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
   return 's-' + [...new Uint8Array(hash)].slice(0,16).map(x => x.toString(16).padStart(2,'0')).join('') + '@student.local';
 }
@@ -231,17 +239,17 @@ async function records() {
   const loans = await all('loans','borrowed_at');
   const who = Object.fromEntries(users.map(u => [u.id, esc(u.full_name || u.email)]));
   const members = users.filter(u => u.role === 'member');
-  $('#app').innerHTML = `<h2>เพิ่มบัญชีนักศึกษา</h2><form id="imp"><label>หนึ่งคนต่อบรรทัด: ชื่อ นามสกุล เลขประจำตัว (คัดลอกจาก Excel ได้)<textarea name="list" rows="5" required></textarea></label><button>เพิ่มนักศึกษา</button></form>
+  $('#app').innerHTML = `<h2>เพิ่มบัญชีนักศึกษา</h2><form id="imp"><label>วางรายชื่อ หนึ่งคนต่อบรรทัด: ลำดับ รหัสประจำตัว ชื่อ-นามสกุล (คัดลอกจาก Excel ได้)<textarea name="list" rows="5" required></textarea></label><button>เพิ่มนักศึกษา</button></form>
     <h2>ประวัติยืมคืน</h2>${table(['สมาชิก','หนังสือ','ยืม','ครบกำหนด','คืน',''], loans.map(x => [who[x.user_id] || '-', esc(x.book_title), date(x.borrowed_at), date(x.due_at), back(x) ? date(back(x)) : 'กำลังยืม', `<button class="del" data-delloan="${x.id}">ลบ</button>`]))}
     <h2>สมาชิก (${members.length} คน)</h2>${table(['ชื่อ','อีเมล','สมัครเมื่อ',''], members.map(u => [esc(u.full_name), u.email.endsWith('@student.local') ? 'นักศึกษา' : esc(u.email), date(u.created_at), `<button class="del" data-deluser="${u.id}">ลบสมาชิก</button>`]))}`;
   $('#imp').onsubmit = safe(async e => {
     e.preventDefault();
     let added = 0; const bad = [];
-    for (const line of e.target.elements.list.value.split('\n').filter(x => x.trim())) {
-      const m = line.trim().match(/^(.+?)[\s,]+(\d{6,})$/);
-      if (!m) { bad.push(line + ' (รูปแบบผิด)'); continue; }
-      const name = m[1].replace(/[\s,]+/g, ' ');
-      const {data, error} = await db.rpc('import_student', {p_email: await studentEmail(name), p_name:name, p_code:m[2]});
+    for (const line of e.target.elements.list.value.split('\n').filter(x => /\d{8,}/.test(x))) {
+      const st = parseStudent(line);
+      if (!st) { bad.push(line + ' (รูปแบบผิด)'); continue; }
+      const {name, code} = st;
+      const {data, error} = await db.rpc('import_student', {p_email: await studentEmail(name), p_name:name, p_code:code});
       if (data) added++; else bad.push(name + (error ? ` (${error.message})` : ' (ชื่อนี้มีบัญชีแล้ว)'));
     }
     await records(); say(`เพิ่มแล้ว ${added} คน` + (bad.length ? ' | ไม่ได้เพิ่ม: ' + bad.join(', ') : ''));
