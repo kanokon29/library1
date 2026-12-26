@@ -56,3 +56,116 @@ th{background:#e3f3ff}
 /* ===== ข้อความติดต่อ ===== */
 footer{text-align:center;border-top:1px solid var(--line)}
 a{color:var(--blue);font-weight:600}
+
+
+/* ===== ธีมปรับปรุง: น้ำเงิน–ฟ้า / ส้ม / ขาว (ปรับเฉพาะการแสดงผล) ===== */
+:root{
+  color-scheme:light;
+  --bg:#f3f8ff;
+  --card:#ffffff;
+  --ink:#183452;
+  --blue:#174b83;
+  --sky:#4b9fe1;
+  --line:#d6e5f3;
+  --green:#21865b;
+  --red:#d64b43;
+  --orange:#f28b35;
+  --orange-soft:#fff1e4;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:radial-gradient(ellipse at top left,#e5f2ff 0,transparent 48%),linear-gradient(180deg,#f7fbff 0%,var(--bg) 420px);
+  color:var(--ink);
+  font-family:"Sarabun","Noto Sans Thai",sans-serif;
+  font-size:16px;
+  line-height:1.75;
+  letter-spacing:.05px;
+}
+header,main,footer{max-width:1040px;margin:auto;padding:18px}
+header{
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+  background:rgba(255,255,255,.97);
+  border:1px solid #e1ebf5;border-bottom:5px solid var(--blue);
+  border-radius:0 0 18px 18px;
+  box-shadow:0 8px 26px #173f6812;
+}
+header .banner{width:270px;max-width:100%;height:auto;border:0;border-radius:12px;object-fit:contain}
+h1,h2,h3{font-family:"Sarabun","Noto Sans Thai",sans-serif;line-height:1.4;color:var(--blue);font-weight:700;letter-spacing:0}
+h1{margin:0 auto 0 0;font-size:1.45rem}
+h2{font-size:1.25rem}
+h3{font-size:1.08rem}
+#who button{border-radius:999px;background:#eef6ff}
+#nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px auto}
+button{
+  font:inherit;font-weight:600;cursor:pointer;padding:8px 16px;
+  border:1px solid #c5dcef;border-radius:11px;color:var(--blue);
+  background:linear-gradient(180deg,#fff 0%,#f0f7ff 100%);
+  box-shadow:0 2px 7px #173f6810;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s;
+}
+button:hover{border-color:var(--sky);background:#eaf5ff;box-shadow:0 5px 13px #174b8318;transform:translateY(-1px)}
+button:active,button[aria-pressed=true]{color:#fff;background:linear-gradient(135deg,var(--blue),#327fc0);border-color:var(--blue);box-shadow:inset 0 1px 3px #0002;transform:translateY(0)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #f6ad69;outline-offset:2px}
+.del{color:#c23d37;border-color:#efc2bd;background:#fff8f7}
+input,textarea,select{font:inherit;color:inherit;background:#fff;border:1px solid #cbdceb;border-radius:10px;padding:9px 12px;max-width:100%}
+input,textarea{width:100%;display:block;margin:5px 0 14px}
+input::placeholder,textarea::placeholder{color:#91a2b5}
+textarea{resize:vertical}
+label{font-weight:600;color:#284765}
+.narrow{max-width:420px}
+.pw{display:block;position:relative}
+.pw input{padding-right:52px}
+.pw .eye{position:absolute;right:4px;top:5px;padding:3px 9px;box-shadow:none}
+#app{min-height:280px}
+#app>h2{margin:12px 0 18px;padding-bottom:9px;border-bottom:2px solid #e3edf7}
+.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:16px 0 22px}
+.cats button{border-radius:999px;padding:7px 17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:20px}
+.book{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;padding:10px;color:var(--ink);background:var(--card);border:1px solid #e0eaf4;border-radius:15px;box-shadow:0 5px 16px #173f6810;overflow:hidden}
+.book:hover{border-color:#a9cce9;box-shadow:0 9px 22px #173f681a}
+.book:active{color:var(--ink);background:#f1f7ff}
+img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#e8f0f8;border:0;border-radius:9px}
+.book img{display:block;height:auto;flex:none;border-radius:9px}
+.stamp{color:#c76b20;border:1px solid #f0b77f;background:var(--orange-soft);padding:2px 9px;display:inline-block;transform:rotate(-2deg);border-radius:5px}
+.text{white-space:pre-wrap;background:#fff;padding:22px;max-width:72ch;border:1px solid #e1ebf5;border-radius:14px;box-shadow:0 4px 16px #173f680a}
+.comic{max-width:700px;margin:auto}
+.comic img{display:block;aspect-ratio:auto;height:auto;border:0;border-radius:0}
+/* โปรไฟล์: รูปวงกลมขนาดเล็ก */
+.resume{
+  display:flex;flex-wrap:wrap;gap:18px;align-items:center;
+  background:linear-gradient(135deg,#fff 0%,#f5faff 100%);
+  border:1px solid #dce9f5;border-top:5px solid var(--blue);
+  border-radius:16px;padding:20px 22px;box-shadow:0 7px 22px #173f6810;
+}
+.avatar{
+  width:76px;height:76px;min-width:76px;flex:0 0 76px;
+  border-radius:50%;border:3px solid #f3a45e;object-fit:cover;
+  background:#eaf4ff;display:grid;place-content:center;
+  font-size:1.8rem;color:var(--blue);box-shadow:0 0 0 4px #fff,0 3px 12px #174b831c;
+}
+.resume h2{margin:0 0 4px;color:var(--blue)}
+.resume p{margin:3px 0;color:#49627b}
+.scroll{overflow-x:auto;border:1px solid #e0eaf4;border-radius:12px;background:#fff}
+table{width:100%;border-collapse:collapse;background:#fff}
+td,th{border-bottom:1px solid #e5edf5;padding:9px 11px;text-align:left}
+th{background:#edf5fd;color:var(--blue);font-weight:700}
+tr:hover td{background:#fbfdff}
+#msg{color:#c64b3d;text-align:center;font-weight:600}
+#busy{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;background:#ffffffd9;color:var(--blue);cursor:wait;backdrop-filter:blur(3px)}
+#busy[hidden]{display:none}
+#busy i{width:46px;height:46px;border:5px solid #dceaf7;border-top-color:var(--orange);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+footer{text-align:center;border-top:1px solid var(--line);color:#66809a;margin-top:30px}
+a{color:#1d69a8;font-weight:600;text-decoration-thickness:1px;text-underline-offset:3px}
+a:hover{color:#d87527}
+@media(max-width:600px){
+  header,main,footer{padding:13px}
+  header{justify-content:center;text-align:center;border-radius:0 0 14px 14px}
+  header .banner{width:220px}
+  h1{width:100%;margin:0;text-align:center}
+  .resume{gap:13px;padding:16px;justify-content:flex-start}
+  .avatar{width:68px;height:68px;min-width:68px;flex-basis:68px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:13px}
+  .text{padding:16px}
+}
