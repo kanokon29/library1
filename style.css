@@ -1,39 +1,58 @@
-/* ตกแต่งเว็บห้องสมุด — แก้สีได้ที่ :root ด้านล่าง
-   --bg พื้นหลัง, --ink ตัวอักษร, --blue สีหลัก, --green จบแล้ว, --red ยังไม่จบ/ลบ, --line เส้นขอบ */
-:root{color-scheme:light;--bg:#fff;--card:#fff;--ink:#102a4c;--blue:#0b4ea2;--green:#15803d;--red:#c62828;--line:#c7d9f0}
+/* ===== สีหลัก (แก้ตรงนี้) ===== */
+:root{color-scheme:light;--bg:#f2f9ff;--card:#fff;--ink:#0d2b52;--blue:#0b4ea2;--sky:#38a8f0;--line:#c5e2fa;--green:#15803d;--red:#c62828}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Sarabun,sans-serif}
-header,main{max-width:900px;margin:auto;padding:16px}
-header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;border-bottom:4px double var(--blue)}
-h1,h2,h3{font-family:Trirong,serif;line-height:1.4}
-h1{margin:0 auto 0 0;font-size:1.5rem}
-button,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:6px 12px}
-button{cursor:pointer;border-color:var(--blue);color:var(--blue);font-weight:600}
+body{margin:0;background:linear-gradient(#e3f3ff,var(--bg) 300px) no-repeat var(--bg);color:var(--ink);font:16px/1.7 Sarabun,sans-serif}
+header,main,footer{max-width:900px;margin:auto;padding:16px}
+h1,h2,h3{font-family:Trirong,serif;line-height:1.4;color:var(--blue)}
+
+/* ===== ส่วนหัว ===== */
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--card);border-bottom:5px solid var(--blue);box-shadow:0 6px 18px #0b4ea220}
+header .banner{width:298px;max-width:100%;height:auto}
+h1{margin:0 auto 0 0;font-size:1.3rem}
+#who button{border-radius:999px;background:#e3f3ff}
+
+/* ===== ปุ่ม: แสงและเงา ===== */
+button{font:inherit;font-weight:600;cursor:pointer;padding:6px 14px;border:1px solid var(--sky);border-radius:8px;color:var(--blue);background:linear-gradient(#fff,#e8f5ff);box-shadow:0 3px 8px #0b4ea230;transition:.15s}
+button:hover{box-shadow:0 0 14px #38a8f0aa;transform:translateY(-1px)}
+button:active,button[aria-pressed=true]{color:#fff;background:linear-gradient(var(--blue),var(--sky));box-shadow:inset 0 3px 8px #00000040,0 0 18px var(--sky);transform:translateY(1px)}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
 .del{color:var(--red);border-color:var(--red)}
-select{font:inherit;color:inherit;background:var(--card);padding:6px}
+
+/* ===== ช่องกรอก ===== */
+input,textarea,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
 input,textarea{width:100%;display:block;margin:4px 0 12px}
+.narrow{max-width:360px}
+.pw{display:block;position:relative}
+.pw input{padding-right:48px}
+.pw .eye{position:absolute;right:4px;top:4px;padding:2px 8px;box-shadow:none}
+
+/* ===== หนังสือ ===== */
+.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px}
-.book{cursor:pointer;text-align:left;padding:0;border:0;background:none;color:inherit}
-img{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--line);border-left:6px solid var(--blue)}
-.stamp{color:var(--red);border:2px solid;padding:0 8px;display:inline-block;transform:rotate(-3deg)}
+.book{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;padding:8px;color:var(--ink);background:var(--card)}
+.book:active{color:var(--ink);background:#e3f3ff}
+img{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--line);border-left:6px solid var(--sky)}
+.book img{display:block;height:auto;flex:none}
+.stamp{color:var(--blue);border:2px solid;padding:0 8px;display:inline-block;transform:rotate(-3deg)}
 .text{white-space:pre-wrap;background:var(--card);padding:20px;max-width:70ch}
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse}
-td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
 .comic{max-width:700px;margin:auto}
 .comic img{display:block;aspect-ratio:auto;height:auto;border:0}
-#msg{color:var(--red)}
-header{background:#eef5ff;border-bottom-style:solid}
-header img{width:56px;height:56px;border-radius:50%;border:0;aspect-ratio:1}
-h1,h2,h3{color:var(--blue)}
-button{background:#fff}
-nav button:hover{background:var(--blue);color:#fff}
-th{background:#eef5ff}
-.book{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
-.book img{display:block;width:100%;height:auto;aspect-ratio:2/3;flex:none}
+
+/* ===== โปรไฟล์ ===== */
+.resume{display:flex;flex-wrap:wrap;gap:24px;align-items:center;background:var(--card);border-top:8px solid var(--blue);border-radius:12px;padding:24px;box-shadow:0 8px 24px #0b4ea225}
+.avatar{width:140px;height:140px;border-radius:50%;border:4px solid var(--sky);object-fit:cover;background:var(--line) center/cover;display:grid;place-content:center;font-size:3rem;color:var(--blue)}
+
+/* ===== ตาราง ข้อความ หน้าโหลด ===== */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+th{background:#e3f3ff}
+#msg{color:var(--red);text-align:center}
 #busy{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;background:#ffffffc0;color:var(--blue);cursor:wait}
 #busy[hidden]{display:none}
 #busy i{width:48px;height:48px;border:5px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite}
 @keyframes spin{to{transform:rotate(1turn)}}
-footer{max-width:900px;margin:auto;padding:16px;border-top:1px solid var(--line)}
-.narrow{max-width:360px}
+
+/* ===== ข้อความติดต่อ ===== */
+footer{text-align:center;border-top:1px solid var(--line)}
+a{color:var(--blue);font-weight:600}
