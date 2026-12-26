@@ -205,3 +205,134 @@ header h1 {
         max-width: 100%;
     }
 }
+
+/* HEADER */
+.main-header {
+    background: #ffffff;
+    padding: 25px 28px 35px;
+    border: 1px solid #dce8f2;
+    border-bottom: 6px solid #174b83;
+    border-radius: 0 0 22px 22px;
+    box-shadow: 0 5px 18px rgba(23,75,131,0.08);
+}
+
+/* TOP HEADER */
+.header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 100px;
+}
+
+/* COLLEGE LOGO */
+.college-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: transparent;
+    flex-shrink: 0;
+}
+
+.college-brand img {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+.college-name {
+    background: transparent;
+}
+
+.college-name h2 {
+    color: #174b83;
+    font-size: 21px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.college-name p {
+    color: #e98232;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 4px 0 0;
+}
+
+/* LIBRARY TITLE */
+.header-top h1 {
+    color: #174b83;
+    font-size: 30px;
+    font-weight: 600;
+    white-space: nowrap;
+    margin: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+/* PROFILE */
+#who {
+    flex-shrink: 0;
+}
+
+/* NAVIGATION */
+#nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 25px;
+}
+
+#nav button {
+    background: #f7fbff;
+    color: #174b83;
+    border: 1px solid #cbddea;
+    border-radius: 15px;
+    padding: 14px 22px;
+    font-family: 'Sarabun', sans-serif;
+    font-size: 18px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+#nav button:hover {
+    background: #e8f3ff;
+    border-color: #f28b35;
+    color: #174b83;
+}
+
+#nav button.active {
+    border: 2px solid #f28b35;
+    box-shadow: 0 0 0 3px #fff0df;
+}
+
+/* MOBILE */
+@media (max-width: 850px) {
+    .header-top {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .header-top h1 {
+        font-size: 24px;
+    }
+
+    .college-brand img {
+        width: 65px;
+        height: 65px;
+    }
+
+    .college-name h2 {
+        font-size: 16px;
+    }
+
+    #nav button {
+        font-size: 15px;
+        padding: 10px 14px;
+    }
+}
