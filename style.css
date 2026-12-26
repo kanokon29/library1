@@ -169,3 +169,39 @@ a:hover{color:#d87527}
   .grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:13px}
   .text{padding:16px}
 }
+
+/* โลโก้วิทยาลัยพื้นหลังโปร่งใส */
+header .banner {
+    width: 330px;
+    height: auto;
+    aspect-ratio: auto;
+    object-fit: contain;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 0;
+    display: block;
+}
+
+/* ส่วนหัวเว็บไซต์ */
+header {
+    background: #ffffff;
+    align-items: center;
+}
+
+/* ชื่อห้องสมุดออนไลน์ */
+header h1 {
+    background: transparent;
+    color: #174b83;
+    box-shadow: none;
+    margin: 0 auto 0 0;
+}
+
+/* หน้าจอมือถือ */
+@media (max-width: 600px) {
+    header .banner {
+        width: 270px;
+        max-width: 100%;
+    }
+}
