@@ -321,7 +321,7 @@ function authForm(title, body, button, work) {
         <p>
             ${[
                 ['student','นักศึกษาในวิทยาลัย'],
-                ['email','เข้าด้วยอีเมล'],
+                ['email','บุคลากร'],
                 ['register','บุคคลภายนอกสมัครสมาชิก']
             ].map(([k,t]) =>
                 `<button data-mode="${k}">${t}</button>`

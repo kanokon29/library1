@@ -1,338 +1,775 @@
-/* ===== สีหลัก (แก้ตรงนี้) ===== */
-:root{color-scheme:light;--bg:#f2f9ff;--card:#fff;--ink:#0d2b52;--blue:#0b4ea2;--sky:#38a8f0;--line:#c5e2fa;--green:#15803d;--red:#c62828}
-*{box-sizing:border-box}
-body{margin:0;background:linear-gradient(#e3f3ff,var(--bg) 300px) no-repeat var(--bg);color:var(--ink);font:16px/1.7 Sarabun,sans-serif}
-header,main,footer{max-width:900px;margin:auto;padding:16px}
-h1,h2,h3{font-family:Trirong,serif;line-height:1.4;color:var(--blue)}
+/* =====================================================
+   MODERN EDUCATION LIBRARY
+   Samutprakan Technical College
+   ปรับเฉพาะการแสดงผล ไม่เปลี่ยนการทำงานของระบบ
+   ===================================================== */
 
-/* ===== ส่วนหัว ===== */
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;background:var(--card);border-bottom:5px solid var(--blue);box-shadow:0 6px 18px #0b4ea220}
-header .banner{width:298px;max-width:100%;height:auto}
-h1{margin:0 auto 0 0;font-size:1.3rem}
-#who button{border-radius:999px;background:#e3f3ff}
-
-/* ===== ปุ่ม: แสงและเงา ===== */
-button{font:inherit;font-weight:600;cursor:pointer;padding:6px 14px;border:1px solid var(--sky);border-radius:8px;color:var(--blue);background:linear-gradient(#fff,#e8f5ff);box-shadow:0 3px 8px #0b4ea230;transition:.15s}
-button:hover{box-shadow:0 0 14px #38a8f0aa;transform:translateY(-1px)}
-button:active,button[aria-pressed=true]{color:#fff;background:linear-gradient(var(--blue),var(--sky));box-shadow:inset 0 3px 8px #00000040,0 0 18px var(--sky);transform:translateY(1px)}
-button:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
-.del{color:var(--red);border-color:var(--red)}
-
-/* ===== ช่องกรอก ===== */
-input,textarea,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
-input,textarea{width:100%;display:block;margin:4px 0 12px}
-.narrow{max-width:360px}
-.pw{display:block;position:relative}
-.pw input{padding-right:48px}
-.pw .eye{position:absolute;right:4px;top:4px;padding:2px 8px;box-shadow:none}
-
-/* ===== หนังสือ ===== */
-.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px}
-.book{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;padding:8px;color:var(--ink);background:var(--card)}
-.book:active{color:var(--ink);background:#e3f3ff}
-img{width:100%;aspect-ratio:2/3;object-fit:cover;background:var(--line);border-left:6px solid var(--sky)}
-.book img{display:block;height:auto;flex:none}
-.stamp{color:var(--blue);border:2px solid;padding:0 8px;display:inline-block;transform:rotate(-3deg)}
-.text{white-space:pre-wrap;background:var(--card);padding:20px;max-width:70ch}
-.comic{max-width:700px;margin:auto}
-.comic img{display:block;aspect-ratio:auto;height:auto;border:0}
-
-/* ===== โปรไฟล์ ===== */
-.resume{display:flex;flex-wrap:wrap;gap:24px;align-items:center;background:var(--card);border-top:8px solid var(--blue);border-radius:12px;padding:24px;box-shadow:0 8px 24px #0b4ea225}
-.avatar{width:140px;height:140px;border-radius:50%;border:4px solid var(--sky);object-fit:cover;background:var(--line) center/cover;display:grid;place-content:center;font-size:3rem;color:var(--blue)}
-
-/* ===== ตาราง ข้อความ หน้าโหลด ===== */
-.scroll{overflow-x:auto}
-table{width:100%;border-collapse:collapse;background:var(--card)}
-td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
-th{background:#e3f3ff}
-#msg{color:var(--red);text-align:center}
-#busy{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;background:#ffffffc0;color:var(--blue);cursor:wait}
-#busy[hidden]{display:none}
-#busy i{width:48px;height:48px;border:5px solid var(--line);border-top-color:var(--blue);border-radius:50%;animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(1turn)}}
-
-/* ===== ข้อความติดต่อ ===== */
-footer{text-align:center;border-top:1px solid var(--line)}
-a{color:var(--blue);font-weight:600}
-
-
-/* ===== ธีมปรับปรุง: น้ำเงิน–ฟ้า / ส้ม / ขาว (ปรับเฉพาะการแสดงผล) ===== */
-:root{
-  color-scheme:light;
-  --bg:#f3f8ff;
-  --card:#ffffff;
-  --ink:#183452;
-  --blue:#174b83;
-  --sky:#4b9fe1;
-  --line:#d6e5f3;
-  --green:#21865b;
-  --red:#d64b43;
-  --orange:#f28b35;
-  --orange-soft:#fff1e4;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;
-  background:radial-gradient(ellipse at top left,#e5f2ff 0,transparent 48%),linear-gradient(180deg,#f7fbff 0%,var(--bg) 420px);
-  color:var(--ink);
-  font-family:"Sarabun","Noto Sans Thai",sans-serif;
-  font-size:16px;
-  line-height:1.75;
-  letter-spacing:.05px;
-}
-header,main,footer{max-width:1040px;margin:auto;padding:18px}
-header{
-  display:flex;flex-wrap:wrap;gap:14px;align-items:center;
-  background:rgba(255,255,255,.97);
-  border:1px solid #e1ebf5;border-bottom:5px solid var(--blue);
-  border-radius:0 0 18px 18px;
-  box-shadow:0 8px 26px #173f6812;
-}
-header .banner{width:270px;max-width:100%;height:auto;border:0;border-radius:12px;object-fit:contain}
-h1,h2,h3{font-family:"Sarabun","Noto Sans Thai",sans-serif;line-height:1.4;color:var(--blue);font-weight:700;letter-spacing:0}
-h1{margin:0 auto 0 0;font-size:1.45rem}
-h2{font-size:1.25rem}
-h3{font-size:1.08rem}
-#who button{border-radius:999px;background:#eef6ff}
-#nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px auto}
-button{
-  font:inherit;font-weight:600;cursor:pointer;padding:8px 16px;
-  border:1px solid #c5dcef;border-radius:11px;color:var(--blue);
-  background:linear-gradient(180deg,#fff 0%,#f0f7ff 100%);
-  box-shadow:0 2px 7px #173f6810;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s;
-}
-button:hover{border-color:var(--sky);background:#eaf5ff;box-shadow:0 5px 13px #174b8318;transform:translateY(-1px)}
-button:active,button[aria-pressed=true]{color:#fff;background:linear-gradient(135deg,var(--blue),#327fc0);border-color:var(--blue);box-shadow:inset 0 1px 3px #0002;transform:translateY(0)}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #f6ad69;outline-offset:2px}
-.del{color:#c23d37;border-color:#efc2bd;background:#fff8f7}
-input,textarea,select{font:inherit;color:inherit;background:#fff;border:1px solid #cbdceb;border-radius:10px;padding:9px 12px;max-width:100%}
-input,textarea{width:100%;display:block;margin:5px 0 14px}
-input::placeholder,textarea::placeholder{color:#91a2b5}
-textarea{resize:vertical}
-label{font-weight:600;color:#284765}
-.narrow{max-width:420px}
-.pw{display:block;position:relative}
-.pw input{padding-right:52px}
-.pw .eye{position:absolute;right:4px;top:5px;padding:3px 9px;box-shadow:none}
-#app{min-height:280px}
-#app>h2{margin:12px 0 18px;padding-bottom:9px;border-bottom:2px solid #e3edf7}
-.cats{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:16px 0 22px}
-.cats button{border-radius:999px;padding:7px 17px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:20px}
-.book{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;padding:10px;color:var(--ink);background:var(--card);border:1px solid #e0eaf4;border-radius:15px;box-shadow:0 5px 16px #173f6810;overflow:hidden}
-.book:hover{border-color:#a9cce9;box-shadow:0 9px 22px #173f681a}
-.book:active{color:var(--ink);background:#f1f7ff}
-img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#e8f0f8;border:0;border-radius:9px}
-.book img{display:block;height:auto;flex:none;border-radius:9px}
-.stamp{color:#c76b20;border:1px solid #f0b77f;background:var(--orange-soft);padding:2px 9px;display:inline-block;transform:rotate(-2deg);border-radius:5px}
-.text{white-space:pre-wrap;background:#fff;padding:22px;max-width:72ch;border:1px solid #e1ebf5;border-radius:14px;box-shadow:0 4px 16px #173f680a}
-.comic{max-width:700px;margin:auto}
-.comic img{display:block;aspect-ratio:auto;height:auto;border:0;border-radius:0}
-/* โปรไฟล์: รูปวงกลมขนาดเล็ก */
-.resume{
-  display:flex;flex-wrap:wrap;gap:18px;align-items:center;
-  background:linear-gradient(135deg,#fff 0%,#f5faff 100%);
-  border:1px solid #dce9f5;border-top:5px solid var(--blue);
-  border-radius:16px;padding:20px 22px;box-shadow:0 7px 22px #173f6810;
-}
-.avatar{
-  width:76px;height:76px;min-width:76px;flex:0 0 76px;
-  border-radius:50%;border:3px solid #f3a45e;object-fit:cover;
-  background:#eaf4ff;display:grid;place-content:center;
-  font-size:1.8rem;color:var(--blue);box-shadow:0 0 0 4px #fff,0 3px 12px #174b831c;
-}
-.resume h2{margin:0 0 4px;color:var(--blue)}
-.resume p{margin:3px 0;color:#49627b}
-.scroll{overflow-x:auto;border:1px solid #e0eaf4;border-radius:12px;background:#fff}
-table{width:100%;border-collapse:collapse;background:#fff}
-td,th{border-bottom:1px solid #e5edf5;padding:9px 11px;text-align:left}
-th{background:#edf5fd;color:var(--blue);font-weight:700}
-tr:hover td{background:#fbfdff}
-#msg{color:#c64b3d;text-align:center;font-weight:600}
-#busy{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;background:#ffffffd9;color:var(--blue);cursor:wait;backdrop-filter:blur(3px)}
-#busy[hidden]{display:none}
-#busy i{width:46px;height:46px;border:5px solid #dceaf7;border-top-color:var(--orange);border-radius:50%;animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(1turn)}}
-footer{text-align:center;border-top:1px solid var(--line);color:#66809a;margin-top:30px}
-a{color:#1d69a8;font-weight:600;text-decoration-thickness:1px;text-underline-offset:3px}
-a:hover{color:#d87527}
-@media(max-width:600px){
-  header,main,footer{padding:13px}
-  header{justify-content:center;text-align:center;border-radius:0 0 14px 14px}
-  header .banner{width:220px}
-  h1{width:100%;margin:0;text-align:center}
-  .resume{gap:13px;padding:16px;justify-content:flex-start}
-  .avatar{width:68px;height:68px;min-width:68px;flex-basis:68px}
-  .grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr));gap:13px}
-  .text{padding:16px}
+:root {
+    color-scheme: light;
+    --navy: #173F70;
+    --blue: #397DB8;
+    --orange: #E98A42;
+    --white: #FFFFFF;
+    --pale: #F2F7FC;
+    --ink: #243B53;
+    --muted: #71849A;
+    --line: #DCE7F1;
+    --success: #23845B;
+    --danger: #C94C4C;
+    --shadow: 0 12px 32px rgba(23, 63, 112, .08);
 }
 
-/* โลโก้วิทยาลัยพื้นหลังโปร่งใส */
-header .banner {
-    width: 330px;
-    height: auto;
-    aspect-ratio: auto;
-    object-fit: contain;
-    background: transparent !important;
-    border: none !important;
-    border-radius: 0 !important;
-    box-shadow: none !important;
-    padding: 0;
-    display: block;
+* {
+    box-sizing: border-box;
 }
 
-/* ส่วนหัวเว็บไซต์ */
-header {
-    background: #ffffff;
-    align-items: center;
+html {
+    scroll-behavior: smooth;
 }
 
-/* ชื่อห้องสมุดออนไลน์ */
-header h1 {
-    background: transparent;
-    color: #174b83;
-    box-shadow: none;
-    margin: 0 auto 0 0;
+body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 10% 0%, rgba(57, 125, 184, .09), transparent 30rem),
+        var(--pale);
+    color: var(--ink);
+    font-family: "Sarabun", "Noto Sans Thai", sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
 }
 
-/* หน้าจอมือถือ */
-@media (max-width: 600px) {
-    header .banner {
-        width: 270px;
-        max-width: 100%;
-    }
+header,
+main,
+footer {
+    width: min(100% - 40px, 1180px);
+    margin-inline: auto;
 }
 
-/* HEADER */
+h1, h2, h3, h4 {
+    color: var(--navy);
+    font-family: "Sarabun", "Noto Sans Thai", sans-serif;
+    line-height: 1.4;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+h2 {
+    font-size: 1.35rem;
+}
+
+h3 {
+    font-size: 1.08rem;
+}
+
+/* -------------------- HEADER -------------------- */
+
 .main-header {
-    background: #ffffff;
-    padding: 25px 28px 35px;
-    border: 1px solid #dce8f2;
-    border-bottom: 6px solid #174b83;
-    border-radius: 0 0 22px 22px;
-    box-shadow: 0 5px 18px rgba(23,75,131,0.08);
+    margin-top: 18px;
+    padding: 18px 24px 14px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-bottom: 4px solid var(--navy);
+    border-radius: 18px;
+    box-shadow: 0 6px 22px rgba(23, 63, 112, .06);
 }
 
-/* TOP HEADER */
 .header-top {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(260px, 1fr) auto minmax(120px, 1fr);
     align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    min-height: 100px;
+    gap: 22px;
+    min-height: 76px;
 }
 
-/* COLLEGE LOGO */
 .college-brand {
     display: flex;
     align-items: center;
-    gap: 12px;
-    background: transparent;
-    flex-shrink: 0;
+    gap: 13px;
+    min-width: 0;
 }
 
 .college-brand img {
-    width: 90px;
-    height: 90px;
+    display: block;
+    flex: 0 0 68px;
+    width: 68px;
+    height: 68px;
+    aspect-ratio: auto;
     object-fit: contain;
-    border-radius: 50%;
+    border: 0;
+    border-radius: 0;
     background: transparent;
-    border: none;
     box-shadow: none;
 }
 
 .college-name {
-    background: transparent;
+    min-width: 0;
 }
 
 .college-name h2 {
-    color: #174b83;
-    font-size: 21px;
-    font-weight: 700;
     margin: 0;
+    color: var(--navy);
+    font-size: 1.08rem;
+    line-height: 1.45;
 }
 
 .college-name p {
-    color: #e98232;
-    font-size: 15px;
+    margin: 2px 0 0;
+    color: var(--orange);
+    font-size: .82rem;
     font-weight: 600;
-    margin: 4px 0 0;
+    line-height: 1.4;
 }
 
-/* LIBRARY TITLE */
 .header-top h1 {
-    color: #174b83;
-    font-size: 30px;
-    font-weight: 600;
-    white-space: nowrap;
     margin: 0;
-    background: transparent;
-    box-shadow: none;
+    color: var(--navy);
+    font-size: clamp(1.25rem, 2.2vw, 1.8rem);
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
 }
 
-/* PROFILE */
 #who {
-    flex-shrink: 0;
+    justify-self: end;
 }
 
-/* NAVIGATION */
+#who button {
+    border-radius: 999px;
+    background: #F2F7FC;
+    white-space: nowrap;
+}
+
 #nav {
     display: flex;
     justify-content: center;
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: 25px;
+    margin: 14px 0 0;
+    padding-top: 13px;
+    border-top: 1px solid #EDF2F7;
 }
 
 #nav button {
-    background: #f7fbff;
-    color: #174b83;
-    border: 1px solid #cbddea;
-    border-radius: 15px;
-    padding: 14px 22px;
-    font-family: 'Sarabun', sans-serif;
-    font-size: 18px;
+    padding: 7px 16px;
+    border-radius: 9px;
+    box-shadow: none;
+    font-size: .94rem;
+}
+
+#nav button:hover,
+#nav button[aria-pressed="true"] {
+    color: var(--navy);
+    border-color: var(--orange);
+    background: #FFF6EE;
+}
+
+/* -------------------- MAIN CONTENT -------------------- */
+
+main {
+    min-height: 420px;
+    padding-top: 28px;
+    padding-bottom: 35px;
+}
+
+#app > h2 {
+    margin: 0 0 20px;
+    padding-bottom: 11px;
+    border-bottom: 2px solid var(--line);
+}
+
+#app > p {
+    margin-top: 12px;
+    margin-bottom: 16px;
+}
+
+#app > p[role="alert"] {
+    padding: 12px 16px;
+    border: 1px solid #F5D2B4;
+    border-left: 4px solid var(--orange);
+    border-radius: 10px;
+    background: #FFF8F2;
+}
+
+/* -------------------- LOGIN / AUTHENTICATION -------------------- */
+
+#app:has(#auth) {
+    width: min(100%, 760px);
+    margin: 12px auto 34px;
+    padding: 30px clamp(18px, 4vw, 42px) 36px;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+#app:has(#auth) > p:first-child {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 11px;
+    margin: 0 0 26px;
+}
+
+#app:has(#auth) > p:first-child button {
+    display: flex;
+    min-height: 86px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 12px 8px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: #F8FBFE;
+    box-shadow: none;
+    color: var(--navy);
+    font-size: .92rem;
+    line-height: 1.4;
+}
+
+#app:has(#auth) > p:first-child button::before {
+    display: block;
+    color: var(--blue);
+    font-size: 1.45rem;
+    line-height: 1.2;
+}
+
+#app:has(#auth) > p:first-child button[data-mode="student"]::before {
+    content: "🎓";
+}
+
+#app:has(#auth) > p:first-child button[data-mode="email"]::before {
+    content: "🧑‍💼";
+}
+
+#app:has(#auth) > p:first-child button[data-mode="register"]::before {
+    content: "🌐";
+}
+
+#app:has(#auth) > p:first-child button:hover,
+#app:has(#auth) > p:first-child button[aria-pressed="true"] {
+    border-color: var(--orange);
+    background: #FFF7F0;
+    transform: translateY(-2px);
+}
+
+#app:has(#auth) > h2 {
+    margin: 0 auto 18px;
+    text-align: center;
+    font-size: 1.45rem;
+}
+
+#auth {
+    width: min(100%, 430px);
+    margin: 0 auto;
+}
+
+#auth label {
+    display: block;
+    margin: 0 0 12px;
+    color: #304B67;
+    font-weight: 600;
+}
+
+#auth > button[type="submit"],
+#auth > button:not([type]) {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 8px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--navy);
+    color: var(--white);
+    box-shadow: 0 5px 12px rgba(23, 63, 112, .18);
+}
+
+#auth > button:hover {
+    background: var(--blue);
+    color: var(--white);
+}
+
+/* -------------------- BUTTONS -------------------- */
+
+button {
+    padding: 8px 15px;
+    border: 1px solid #C8D9E9;
+    border-radius: 9px;
+    background: #FFFFFF;
+    color: var(--navy);
+    font: inherit;
+    font-weight: 600;
     cursor: pointer;
-    transition: 0.2s;
+    transition: background .18s ease, border-color .18s ease,
+                box-shadow .18s ease, transform .18s ease;
 }
 
-#nav button:hover {
-    background: #e8f3ff;
-    border-color: #f28b35;
-    color: #174b83;
+button:hover {
+    border-color: var(--blue);
+    background: #F0F7FD;
+    box-shadow: 0 4px 12px rgba(23, 63, 112, .09);
+    transform: translateY(-1px);
 }
 
-#nav button.active {
-    border: 2px solid #f28b35;
-    box-shadow: 0 0 0 3px #fff0df;
+button:active,
+button[aria-pressed="true"] {
+    border-color: var(--navy);
+    background: var(--navy);
+    color: var(--white);
+    transform: translateY(0);
 }
 
-/* MOBILE */
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible {
+    outline: 3px solid rgba(233, 138, 66, .55);
+    outline-offset: 2px;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: .6;
+}
+
+.del {
+    border-color: #E8BDBD;
+    background: #FFF7F7;
+    color: var(--danger);
+}
+
+/* -------------------- FORM FIELDS -------------------- */
+
+input,
+textarea,
+select {
+    max-width: 100%;
+    padding: 9px 12px;
+    border: 1px solid #C9D8E7;
+    border-radius: 9px;
+    background: #FFFFFF;
+    color: var(--ink);
+    font: inherit;
+}
+
+input,
+textarea {
+    display: block;
+    width: 100%;
+    margin: 5px 0 14px;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #91A2B5;
+}
+
+textarea {
+    resize: vertical;
+}
+
+label {
+    color: #304B67;
+    font-weight: 600;
+}
+
+.narrow {
+    width: min(100%, 430px);
+    margin-inline: auto;
+}
+
+.pw {
+    position: relative;
+    display: block;
+}
+
+.pw input {
+    padding-right: 52px;
+}
+
+.pw .eye {
+    position: absolute;
+    top: 5px;
+    right: 4px;
+    padding: 3px 9px;
+    box-shadow: none;
+}
+
+/* -------------------- BOOK CATEGORIES / BOOK GRID -------------------- */
+
+.cats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 9px;
+    margin: 16px 0 22px;
+}
+
+.cats button {
+    padding: 7px 17px;
+    border-radius: 999px;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 18px;
+}
+
+.book {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: 11px;
+    overflow: hidden;
+    border: 1px solid #E0E9F2;
+    border-radius: 14px;
+    background: var(--white);
+    color: var(--ink);
+    text-align: left;
+    box-shadow: 0 4px 14px rgba(23, 63, 112, .05);
+}
+
+.book:hover {
+    border-color: #A9C9E4;
+    background: #FFFFFF;
+    box-shadow: 0 9px 22px rgba(23, 63, 112, .11);
+}
+
+.book:active {
+    background: #F3F8FD;
+    color: var(--ink);
+}
+
+img {
+    max-width: 100%;
+    background: #E8F0F8;
+}
+
+.book img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    border: 0;
+    border-radius: 9px;
+}
+
+.book h3 {
+    margin: 10px 0 4px;
+}
+
+.stamp {
+    display: inline-block;
+    padding: 3px 10px;
+    border: 1px solid #F0B77F;
+    border-radius: 6px;
+    background: #FFF4E9;
+    color: #B96520;
+}
+
+.text {
+    max-width: 72ch;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: #FFFFFF;
+    white-space: pre-wrap;
+    box-shadow: 0 4px 15px rgba(23, 63, 112, .04);
+}
+
+.comic {
+    max-width: 700px;
+    margin: auto;
+}
+
+.comic img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: auto;
+    border: 0;
+    border-radius: 0;
+}
+
+/* -------------------- PROFILE -------------------- */
+
+.resume {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    border-top: 5px solid var(--navy);
+    border-radius: 16px;
+    background: linear-gradient(135deg, #FFFFFF, #F5FAFF);
+    box-shadow: 0 7px 22px rgba(23, 63, 112, .07);
+}
+
+.avatar {
+    display: grid;
+    flex: 0 0 76px;
+    width: 76px;
+    min-width: 76px;
+    height: 76px;
+    place-content: center;
+    border: 3px solid var(--orange);
+    border-radius: 50%;
+    background: #EAF4FF;
+    color: var(--navy);
+    font-size: 1.8rem;
+    object-fit: cover;
+    box-shadow: 0 0 0 4px #FFFFFF, 0 3px 12px rgba(23, 63, 112, .12);
+}
+
+.resume h2 {
+    margin: 0 0 4px;
+}
+
+.resume p {
+    margin: 3px 0;
+    color: #587089;
+}
+
+/* -------------------- TABLES -------------------- */
+
+.scroll {
+    overflow-x: auto;
+    border: 1px solid #E0E9F2;
+    border-radius: 12px;
+    background: #FFFFFF;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #FFFFFF;
+}
+
+td,
+th {
+    padding: 9px 11px;
+    border-bottom: 1px solid #E5EDF5;
+    text-align: left;
+}
+
+th {
+    background: #EDF5FD;
+    color: var(--navy);
+    font-weight: 700;
+}
+
+tr:hover td {
+    background: #FAFCFE;
+}
+
+/* -------------------- MESSAGE / LOADING / FOOTER -------------------- */
+
+#msg {
+    color: var(--danger);
+    text-align: center;
+    font-weight: 600;
+}
+
+#busy {
+    position: fixed;
+    z-index: 99;
+    inset: 0;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    background: rgba(255, 255, 255, .86);
+    color: var(--navy);
+    cursor: wait;
+    backdrop-filter: blur(3px);
+}
+
+#busy[hidden] {
+    display: none;
+}
+
+#busy i {
+    width: 46px;
+    height: 46px;
+    border: 5px solid #DCEAF7;
+    border-top-color: var(--orange);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(1turn); }
+}
+
+footer {
+    margin-top: 10px;
+    margin-bottom: 24px;
+    padding: 18px 12px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    text-align: center;
+    font-size: .92rem;
+}
+
+a {
+    color: var(--blue);
+    font-weight: 600;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+a:hover {
+    color: #C66B27;
+}
+
+/* -------------------- RESPONSIVE -------------------- */
+
 @media (max-width: 850px) {
     .header-top {
-        flex-wrap: wrap;
-        justify-content: center;
+        grid-template-columns: 1fr auto;
+        gap: 12px;
     }
 
     .header-top h1 {
-        font-size: 24px;
+        grid-column: 1 / -1;
+        grid-row: 2;
+        text-align: center;
+    }
+
+    #who {
+        grid-column: 2;
+        grid-row: 1;
     }
 
     .college-brand img {
-        width: 65px;
-        height: 65px;
+        width: 58px;
+        height: 58px;
+        flex-basis: 58px;
     }
 
     .college-name h2 {
-        font-size: 16px;
+        font-size: .98rem;
+    }
+}
+
+@media (max-width: 600px) {
+    header,
+    main,
+    footer {
+        width: min(100% - 24px, 1180px);
+    }
+
+    .main-header {
+        margin-top: 10px;
+        padding: 14px 13px 12px;
+        border-radius: 14px;
+    }
+
+    .header-top {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 10px;
+    }
+
+    .college-brand {
+        justify-content: center;
+    }
+
+    .college-brand img {
+        width: 54px;
+        height: 54px;
+        flex-basis: 54px;
+    }
+
+    .college-name h2 {
+        font-size: .95rem;
+    }
+
+    .college-name p {
+        font-size: .74rem;
+    }
+
+    .header-top h1 {
+        grid-column: auto;
+        grid-row: auto;
+        font-size: 1.35rem;
+    }
+
+    #who {
+        grid-column: auto;
+        grid-row: auto;
+        justify-self: center;
+    }
+
+    #nav {
+        gap: 6px;
+        margin-top: 12px;
+        padding-top: 11px;
     }
 
     #nav button {
-        font-size: 15px;
-        padding: 10px 14px;
+        padding: 6px 11px;
+        font-size: .86rem;
+    }
+
+    main {
+        padding-top: 20px;
+    }
+
+    #app:has(#auth) {
+        margin-top: 4px;
+        padding: 22px 15px 25px;
+        border-radius: 16px;
+    }
+
+    #app:has(#auth) > p:first-child {
+        gap: 7px;
+        margin-bottom: 22px;
+    }
+
+    #app:has(#auth) > p:first-child button {
+        min-height: 82px;
+        padding: 9px 5px;
+        font-size: .78rem;
+    }
+
+    #app:has(#auth) > h2 {
+        font-size: 1.25rem;
+    }
+
+    .grid {
+        grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+        gap: 12px;
+    }
+
+    .resume {
+        gap: 13px;
+        padding: 16px;
+    }
+
+    .avatar {
+        width: 66px;
+        min-width: 66px;
+        height: 66px;
+        flex-basis: 66px;
+    }
+
+    .text {
+        padding: 16px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
     }
 }
